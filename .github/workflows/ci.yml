@@ -21,7 +21,7 @@ jobs:
   validate:
     name: Validate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -49,9 +49,10 @@ jobs:
     if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     permissions:
       contents: write
+      issues: write
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -79,7 +80,7 @@ jobs:
           fi
           git config user.name "Alaa"
           git config user.email "143001551+Alaa91H@users.noreply.github.com"
-          git add -A skills catalog.json README.md
+          git add -A skills catalog.json README.md audit.json site
           if git diff --cached --quiet; then
             echo "No tracked changes to commit."
             exit 0
@@ -92,6 +93,63 @@ jobs:
           fi
           git pull --rebase origin main
           git push origin HEAD:main
+      - name: Report sync failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          gh label create sync-failure --color B60205 --description "Automatic upstream sync failed" --force >/dev/null 2>&1 || true
+          issue_number="$(gh issue list --label sync-failure --state open --limit 1 --json number --jq '.[0].number // empty')"
+          body="The upstream sync workflow failed. Inspect the run: ${RUN_URL}"
+          if [ -n "$issue_number" ]; then
+            gh issue comment "$issue_number" --body "$body"
+          else
+            gh issue create --title "Upstream sync failure" --label sync-failure --body "$body"
+          fi
+
+  pages:
+    name: Deploy GitHub Pages
+    needs: [validate, sync]
+    if: >
+      always() &&
+      github.ref == 'refs/heads/main' &&
+      needs.validate.result == 'success' &&
+      (github.event_name == 'push' || needs.sync.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+      - name: Prepare Pages artifact
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp site/index.html _site/index.html
+          cp catalog.json _site/catalog.json
+          cp audit.json _site/audit.json
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
 
   release:
     name: Release

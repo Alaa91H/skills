@@ -35,6 +35,8 @@ ARCHIVE_FILES = (
     "THIRD_PARTY_NOTICES.md",
     "sources.json",
     "catalog.json",
+    "audit.json",
+    "site/index.html",
     "docs/ARCHITECTURE.md",
     "docs/DECISIONS.md",
     "docs/PROJECT_STATUS.md",

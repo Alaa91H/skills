@@ -65,6 +65,8 @@ def make_release_repo(tmp_path: Path) -> Path:
     write_file(root, "THIRD_PARTY_NOTICES.md", "# Third-Party Notices\n")
     write_file(root, "sources.json", json.dumps({"schema_version": 1, "sources": []}) + "\n")
     write_file(root, "catalog.json", json.dumps({"schema_version": 1}) + "\n")
+    write_file(root, "audit.json", json.dumps({"schema_version": 1}) + "\n")
+    write_file(root, "site/index.html", "<!DOCTYPE html>\n")
     for name in ("ARCHITECTURE", "DECISIONS", "PROJECT_STATUS", "ROADMAP"):
         write_file(root, f"docs/{name}.md", f"# {name.title()}\n")
     write_file(root, "skills/alpha/one/SKILL.md", "---\nname: one\ndescription: One.\n---\n")
@@ -91,6 +93,8 @@ def expected_members(prefix: str) -> list[str]:
         "THIRD_PARTY_NOTICES.md",
         "sources.json",
         "catalog.json",
+        "audit.json",
+        "site/index.html",
         "docs/ARCHITECTURE.md",
         "docs/DECISIONS.md",
         "docs/PROJECT_STATUS.md",

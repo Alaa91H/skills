@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-28T14:43:45Z",
+  "script_files_scanned": 2169,
+  "finding_count": 11,
+  "findings_by_severity": {
+    "high": 4,
+    "medium": 7,
+    "low": 0
+  },
+  "findings_by_rule": {
+    "download-pipe-shell": 1,
+    "eval-call": 7,
+    "shell-true": 3
+  },
+  "findings": [
+    {
+      "path": "skills/anthropics/claude-api/shared/user-profiles/profile_check.py",
+      "rule": "shell-true",
+      "severity": "high",
+      "line": 976,
+      "excerpt": "child = subprocess.Popen(line, shell=True, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,"
+    },
+    {
+      "path": "skills/anthropics/webapp-testing/scripts/with_server.py",
+      "rule": "shell-true",
+      "severity": "high",
+      "line": 68,
+      "excerpt": "# Use shell=True to support commands with cd and &&"
+    },
+    {
+      "path": "skills/anthropics/webapp-testing/scripts/with_server.py",
+      "rule": "shell-true",
+      "severity": "high",
+      "line": 71,
+      "excerpt": "shell=True,"
+    },
+    {
+      "path": "skills/google/cloud/apigee-agent-gateway-governance/scripts/assess_integration.sh",
+      "rule": "eval-call",
+      "severity": "medium",
+      "line": 168,
+      "excerpt": "try: print(eval(sys.argv[1]))"
+    },
+    {
+      "path": "skills/leonxlnx/taste-skill/scripts/consistency.mjs",
+      "rule": "eval-call",
+      "severity": "medium",
+      "line": 4873,
+      "excerpt": "async eval(expr, ms = 60000) {"
+    },
+    {
+      "path": "skills/leonxlnx/taste-skill/scripts/lib/motion-stage.mjs",
+      "rule": "eval-call",
+      "severity": "medium",
+      "line": 21,
+      "excerpt": "tab is anything with eval(expression, ms) and send(method, params): the gate's tab, or the close look's session."
+    },
+    {
+      "path": "skills/leonxlnx/taste-skill/scripts/shoot.mjs",
+      "rule": "eval-call",
+      "severity": "medium",
+      "line": 226,
+      "excerpt": "// page: { eval(expression) -> value, send(method, params) -> result } (shoot.mjs's ev and S; consistency's Tab works too)"
+    },
+    {
+      "path": "skills/openai/nvidia/omniverse-cad-to-simready/references/preflight/scripts/preflight.py",
+      "rule": "download-pipe-shell",
+      "severity": "high",
+      "line": 144,
+      "excerpt": "UV_INSTALL_HINT = \"Install uv with: curl -LsSf https://astral.sh/uv/install.sh | sh\""
+    },
+    {
+      "path": "skills/openai/temporal/temporal-cloud-setup/scripts/provision.sh",
+      "rule": "eval-call",
+      "severity": "medium",
+      "line": 1308,
+      "excerpt": "eval \"$wcmd\" ) >\"$wlog\" 2>&1 &"
+    },
+    {
+      "path": "skills/openai/temporal/temporal-cloud-setup/scripts/provision.sh",
+      "rule": "eval-call",
+      "severity": "medium",
+      "line": 1348,
+      "excerpt": "eval \"$scmd\" ) >\"$slog\" 2>&1 &"
+    },
+    {
+      "path": "skills/openai/temporal/temporal-cloud-setup/scripts/provision.sh",
+      "rule": "eval-call",
+      "severity": "medium",
+      "line": 1515,
+      "excerpt": "eval \"$cmd\""
+    }
+  ]
+}

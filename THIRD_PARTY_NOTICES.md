@@ -2,6 +2,8 @@
 
 This repository combines original tooling and documentation with skill packages vendored from other open-source repositories. The original work in this repository (sync tooling, release tooling, documentation, catalog structure, and repository configuration) is licensed under the MIT License in [`LICENSE`](LICENSE). Vendored skill content is **not** relicensed: it remains under the license declared by its upstream repository, and the corresponding license text is retained inside each source folder.
 
+Two sources, `openai/plugins` and `remotion-dev/skills`, publish no license file at the repository root or in the vendored skill folders. Their content is included with license `NOASSERTION`: copyright in that content remains with the upstream authors, this repository grants no license to it, and the content will be removed from the collection on request.
+
 ## Source inventory
 
 | Source | Upstream repository | License | Copyright | Vendored in |
@@ -20,6 +22,11 @@ This repository combines original tooling and documentation with skill packages 
 | Cloudflare Developer Skills | <https://github.com/cloudflare/skills> | Apache-2.0 | Cloudflare, Inc. | `skills/cloudflare/` |
 | Expo Skills | <https://github.com/expo/skills> | MIT | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) | `skills/expo/` |
 | Ponytail | <https://github.com/DietrichGebert/ponytail> | MIT | Copyright (c) 2026 DietrichGebert | `skills/ponytail/` |
+| Google Skills | <https://github.com/google/skills> | Apache-2.0 | Google LLC | `skills/google/` |
+| Scientific Agent Skills | <https://github.com/K-Dense-AI/scientific-agent-skills> | MIT | Copyright (c) 2025 K-Dense Inc. | `skills/k-dense/` |
+| OpenAI Plugin Skills | <https://github.com/openai/plugins> | NOASSERTION — no license declared upstream | Copyright with the upstream authors | `skills/openai/` |
+| Remotion Skills | <https://github.com/remotion-dev/skills> | NOASSERTION — no license declared upstream | Copyright with the upstream authors | `skills/remotion-dev/` |
+| Taste Skill | <https://github.com/Leonxlnx/taste-skill> | MIT | Copyright (c) 2026 Leonxlnx | `skills/leonxlnx/` |
 
 ## Scope and modifications
 
@@ -102,3 +109,28 @@ Skill content, scripts, references, and assets are otherwise unmodified. Reposit
 
 - License: MIT, retained at `skills/ponytail/LICENSE`.
 - Vendored: the seven skill folders under `skills/` (`plugin.json` and repository tooling are not copied).
+
+### Google Skills — <https://github.com/google/skills>
+
+- License: Apache-2.0, retained at `skills/google/LICENSE`.
+- Vendored: the 244 skill folders under `skills/` (`ads`, `analytics`, `cloud`, `developers`, `identity`, and `platform-devices`), preserving the upstream layout under `skills/google/`.
+
+### Scientific Agent Skills — <https://github.com/K-Dense-AI/scientific-agent-skills>
+
+- License: MIT, retained at `skills/k-dense/LICENSE.md`.
+- Vendored: the 177 skill folders under `skills/` (bioinformatics, chemistry, biology, data analysis, and research workflows). Repository tooling, tests, and documentation are not copied.
+
+### OpenAI Plugin Skills — <https://github.com/openai/plugins>
+
+- License: no license file is published at the repository root or in the vendored skill folders; the source is recorded as `NOASSERTION`. Copyright remains with the upstream authors, and content is removed on request.
+- Vendored: the `skills/` folders of the 49 plugins that ship skills, mounted under `skills/openai/<plugin>/`, plus `.agents/skills/plugin-creator` at `skills/openai/plugin-creator/`. Plugins without a `skills/` folder and three `AGENTS.md` files inside vendored plugin skill folders are excluded. The upstream marketplace manifests and plugin tooling are not copied.
+
+### Remotion Skills — <https://github.com/remotion-dev/skills>
+
+- License: no license file is published at the repository root or in the skill folders; the source is recorded as `NOASSERTION`. Copyright remains with the upstream authors, and content is removed on request.
+- Vendored: the 14 skill folders under `skills/`. This source is marked `preferred` in `sources.json`, so its `remotion-*` skills are the preferred copies where names overlap with other sources.
+
+### Taste Skill — <https://github.com/Leonxlnx/taste-skill>
+
+- License: MIT, retained at `skills/leonxlnx/LICENSE`.
+- Vendored: the 17 skill folders under `skills/`. Repository tooling and documentation are not copied.

@@ -2,8 +2,9 @@
 """Synchronise and validate the curated skills collection.
 
 Commands:
-    sync   Fetch upstream repositories and refresh skills/, catalog.json and README.md.
-    check  Validate the manifest, vendored files, catalog and README offline.
+    sync   Fetch upstream repositories and refresh skills/, catalog.json,
+           README.md, audit.json and site/index.html.
+    check  Validate the manifest, vendored files, generated files and README offline.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -27,9 +29,14 @@ from typing import Any
 
 import yaml
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+AUDIT_SCHEMA_VERSION = 1
 MANIFEST_FILE = "sources.json"
 CATALOG_FILE = "catalog.json"
+AUDIT_FILE = "audit.json"
+SITE_DIR = "site"
+SITE_FILE = "site/index.html"
+SITE_REPO_URL = "https://github.com/Alaa91H/skills"
 README_FILE = "README.md"
 NOTICES_FILE = "THIRD_PARTY_NOTICES.md"
 SKILLS_DIRNAME = "skills"
@@ -37,9 +44,14 @@ SKILL_FILENAME = "SKILL.md"
 CATALOG_START = "<!-- catalog:start -->"
 CATALOG_END = "<!-- catalog:end -->"
 
+COVERAGE_MIN_SOURCES = 2
+COVERAGE_MIN_SKILLS = 20
+NOASSERTION_LICENSE = "NOASSERTION"
+NOASSERTION_NOTICE_MARKERS = ("no license", "copyright", "request")
+
 ALLOWED_MOUNT_MODES = {"children", "tree", "file"}
 ALLOWED_MANIFEST_KEYS = {"schema_version", "sources"}
-ALLOWED_SOURCE_KEYS = {
+REQUIRED_SOURCE_KEYS = {
     "id",
     "name",
     "repo",
@@ -47,8 +59,11 @@ ALLOWED_SOURCE_KEYS = {
     "category",
     "license",
     "summary",
+    "tags",
     "mounts",
 }
+OPTIONAL_SOURCE_FLAGS = ("preferred", "allow_mismatched_names", "allow_nested_skills")
+ALLOWED_SOURCE_KEYS = REQUIRED_SOURCE_KEYS | set(OPTIONAL_SOURCE_FLAGS)
 ALLOWED_MOUNT_KEYS = {"src", "dest", "mode", "exclude"}
 
 SOURCE_ENTRY_KEYS = (
@@ -60,6 +75,8 @@ SOURCE_ENTRY_KEYS = (
     "category",
     "license",
     "summary",
+    "tags",
+    "preferred",
     "path",
     "commit",
     "synced_at",
@@ -74,6 +91,9 @@ SKILL_ENTRY_KEYS = (
     "source",
     "path",
     "description",
+    "tags",
+    "preferred",
+    "duplicate_of",
     "file_count",
     "bytes",
     "digest",
@@ -93,6 +113,8 @@ REQUIRED_FILES = (
     "THIRD_PARTY_NOTICES.md",
     "sources.json",
     "catalog.json",
+    "audit.json",
+    SITE_FILE,
     ".github/workflows/ci.yml",
     "scripts/release.py",
     "scripts/skills_sync.py",
@@ -111,8 +133,82 @@ MAX_ID_CHARS = 64
 MAX_SOURCE_NAME_CHARS = 80
 MAX_SUMMARY_CHARS = 300
 MAX_SKILL_NAME_CHARS = 64
+MAX_TAGS = 12
+MAX_TAG_CHARS = 32
 DESCRIPTION_ADVISORY_LIMIT = 1024
 DESCRIPTION_HARD_LIMIT = 2000
+AUDIT_EXCERPT_CHARS = 160
+
+SCRIPT_EXTENSIONS = frozenset(
+    {
+        ".py",
+        ".js",
+        ".mjs",
+        ".cjs",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".sh",
+        ".bash",
+        ".zsh",
+        ".fish",
+        ".ps1",
+        ".psm1",
+        ".bat",
+        ".cmd",
+        ".rb",
+        ".pl",
+        ".php",
+        ".lua",
+        ".r",
+    }
+)
+AUDIT_SEVERITIES = ("high", "medium", "low")
+SCRIPT_RULES = (
+    (
+        "base64-pipe-shell",
+        "high",
+        re.compile(r"(?i)\bbase64\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da|k|fi)?sh\b"),
+    ),
+    (
+        "chmod-777",
+        "medium",
+        re.compile(r"\bchmod\s+(?:-[A-Za-z]+\s+)*0?777\b"),
+    ),
+    (
+        "download-pipe-shell",
+        "high",
+        re.compile(r"(?i)\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da|k|fi)?sh\b"),
+    ),
+    (
+        "eval-call",
+        "medium",
+        re.compile(r"(?<![\w.-])eval\s*\(|(?<![\w.-])eval\s+[\"'$`]"),
+    ),
+    (
+        "os-system",
+        "high",
+        re.compile(r"\bos\.system\s*\("),
+    ),
+    (
+        "powershell-iex",
+        "high",
+        re.compile(r"(?i)\b(?:iex|invoke-expression)\b"),
+    ),
+    (
+        "rm-rf-root",
+        "high",
+        re.compile(
+            r"(?i)\brm\s+-(?:[a-z]*r[a-z]*f|[a-z]*f[a-z]*r)[a-z]*\s+"
+            r"(?:--no-preserve-root\s+)?/(?=\s|$|\*|[\"'`;|&)])"
+        ),
+    ),
+    (
+        "shell-true",
+        "high",
+        re.compile(r"(?i)\bshell\s*=\s*true\b"),
+    ),
+)
 
 SKIP_COPY_DIRS = {".git", ".hg", ".svn", "__pycache__"}
 SKIP_COPY_SUFFIXES = {".pyc", ".pyo"}
@@ -275,7 +371,7 @@ def validate_manifest(manifest: Any) -> list[str]:
         extra_keys = sorted(set(source) - ALLOWED_SOURCE_KEYS)
         if extra_keys:
             errors.append(f"{prefix}: unexpected keys: {', '.join(extra_keys)}")
-        missing_keys = sorted(ALLOWED_SOURCE_KEYS - set(source))
+        missing_keys = sorted(REQUIRED_SOURCE_KEYS - set(source))
         if missing_keys:
             errors.append(f"{prefix}: missing keys: {', '.join(missing_keys)}")
             continue
@@ -319,8 +415,34 @@ def validate_manifest(manifest: Any) -> list[str]:
             or "\n" in summary
         ):
             errors.append(f"{prefix}: summary must be one line up to {MAX_SUMMARY_CHARS} chars")
+        errors.extend(_validate_tags(source["tags"], prefix))
+        for flag in OPTIONAL_SOURCE_FLAGS:
+            if flag in source and not isinstance(source[flag], bool):
+                errors.append(f"{prefix}: {flag} must be true or false")
         errors.extend(_validate_mounts(source, prefix))
 
+    return errors
+
+
+def _validate_tags(tags: Any, prefix: str) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(tags, list) or not tags:
+        return [f"{prefix}: tags must be a non-empty list"]
+    if len(tags) > MAX_TAGS:
+        errors.append(f"{prefix}: tags must contain at most {MAX_TAGS} entries")
+    seen: set[str] = set()
+    for index, tag in enumerate(tags):
+        if not isinstance(tag, str):
+            errors.append(f"{prefix}: tags[{index}] must be a string")
+            continue
+        if not ID_PATTERN.fullmatch(tag):
+            errors.append(f"{prefix}: tags[{index}] must match {ID_PATTERN.pattern}")
+        elif len(tag) > MAX_TAG_CHARS:
+            errors.append(f"{prefix}: tags[{index}] is longer than {MAX_TAG_CHARS} characters")
+        elif tag in seen:
+            errors.append(f"{prefix}: duplicate tag '{tag}'")
+        else:
+            seen.add(tag)
     return errors
 
 
@@ -413,6 +535,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any] | None, str | None]:
 @dataclass
 class SkillScan:
     name: str
+    rel_dir: str
     path: str
     description: str
     file_count: int
@@ -437,6 +560,7 @@ def _validate_skill_doc(
     folder_name: str,
     errors: list[str],
     warnings: list[str],
+    allow_mismatched_names: bool = False,
 ) -> tuple[str, str]:
     """Validate SKILL.md front matter. Returns (name, normalized description)."""
     try:
@@ -465,7 +589,15 @@ def _validate_skill_doc(
         errors.append(f"{path_label}: front matter is missing 'name'")
     else:
         candidate = raw_name.strip()
-        if not ID_PATTERN.fullmatch(candidate) or len(candidate) > MAX_SKILL_NAME_CHARS:
+        if allow_mismatched_names:
+            if len(candidate) > MAX_SKILL_NAME_CHARS or any(ch in candidate for ch in "\r\n\t"):
+                errors.append(
+                    f"{path_label}: 'name' must be a single line of at most "
+                    f"{MAX_SKILL_NAME_CHARS} characters"
+                )
+            else:
+                name = candidate
+        elif not ID_PATTERN.fullmatch(candidate) or len(candidate) > MAX_SKILL_NAME_CHARS:
             errors.append(
                 f"{path_label}: 'name' must be lowercase letters, digits, and hyphens "
                 f"(max {MAX_SKILL_NAME_CHARS} characters)"
@@ -501,6 +633,9 @@ def scan_source_dir(
     source_id: str,
     errors: list[str],
     warnings: list[str],
+    *,
+    allow_mismatched_names: bool = False,
+    allow_nested_skills: bool = False,
 ) -> SourceScan:
     """Inspect one vendored source directory and return its catalog scan."""
     source_label = f"{SKILLS_DIRNAME}/{source_id}"
@@ -545,7 +680,7 @@ def scan_source_dir(
                     break
                 ancestor = ancestor.parent
             rel_dir = current.relative_to(source_root).as_posix()
-            if nested:
+            if nested and not allow_nested_skills:
                 errors.append(
                     f"{source_label}/{rel_dir}: nested skill directories are not supported"
                 )
@@ -563,12 +698,14 @@ def scan_source_dir(
             folder_name=skill_dir.name,
             errors=errors,
             warnings=warnings,
+            allow_mismatched_names=allow_mismatched_names,
         )
         files = [p for p in all_files if skill_dir in p.parents]
         digest, file_count, byte_count = compute_digest(skill_dir, files)
         skills.append(
             SkillScan(
                 name=name,
+                rel_dir=rel_dir,
                 path=skill_path,
                 description=description,
                 file_count=file_count,
@@ -608,6 +745,8 @@ def make_source_entry(
         "category": source["category"],
         "license": source["license"],
         "summary": source["summary"],
+        "tags": list(source["tags"]),
+        "preferred": bool(source.get("preferred", False)),
         "path": scan.path,
         "commit": commit,
         "synced_at": synced_at,
@@ -618,22 +757,98 @@ def make_source_entry(
     }
 
 
-def make_skill_entries(source_id: str, scan: SourceScan) -> list[dict[str, Any]]:
+def derive_skill_tags(source_tags: list[str], rel_dir: str) -> list[str]:
+    """Combine source tags with valid intermediate folder names as finer facets."""
+    tags = list(dict.fromkeys(source_tags))
+    parts = rel_dir.split("/")[:-1]
+    for part in parts:
+        if len(tags) >= MAX_TAGS:
+            break
+        if part in {"skills", "subskills"}:
+            continue
+        if not ID_PATTERN.fullmatch(part) or len(part) > MAX_TAG_CHARS:
+            continue
+        if part not in tags:
+            tags.append(part)
+    return tags[:MAX_TAGS]
+
+
+def _skill_rel_dir(source_id: str, path: str) -> str:
+    prefix = f"{SKILLS_DIRNAME}/{source_id}/"
+    if path.startswith(prefix):
+        return path[len(prefix) :]
+    return path.rsplit("/", 1)[-1]
+
+
+def make_skill_entries(
+    source_id: str, scan: SourceScan, tags: list[str] | None = None
+) -> list[dict[str, Any]]:
+    source_tags = list(tags or [])
+    name_counts = Counter(skill.name for skill in scan.skills)
     entries = []
     for skill in scan.skills:
+        name_is_id = (
+            bool(ID_PATTERN.fullmatch(skill.name)) and len(skill.name) <= MAX_SKILL_NAME_CHARS
+        )
+        skill_id = (
+            f"{source_id}/{skill.rel_dir}"
+            if name_counts[skill.name] > 1 or not name_is_id
+            else f"{source_id}/{skill.name}"
+        )
         entries.append(
             {
-                "id": f"{source_id}/{skill.name}",
+                "id": skill_id,
                 "name": skill.name,
                 "source": source_id,
                 "path": skill.path,
                 "description": skill.description,
+                "tags": derive_skill_tags(source_tags, skill.rel_dir),
+                "preferred": True,
+                "duplicate_of": None,
                 "file_count": skill.file_count,
                 "bytes": skill.bytes,
                 "digest": skill.digest,
             }
         )
     return entries
+
+
+def apply_skill_metadata(
+    sources: list[dict[str, Any]], entries_by_source: dict[str, list[dict[str, Any]]]
+) -> None:
+    """Refresh tags and duplicate preference flags for every skill entry."""
+    for source in sources:
+        for entry in entries_by_source.get(source["id"], []):
+            rel_dir = _skill_rel_dir(source["id"], str(entry["path"]))
+            entry["tags"] = derive_skill_tags(source["tags"], rel_dir)
+            entry["preferred"] = True
+            entry["duplicate_of"] = None
+
+    ordered = sorted(
+        enumerate(sources),
+        key=lambda item: (0 if item[1].get("preferred") else 1, item[0]),
+    )
+    winners: dict[str, dict[str, Any]] = {}
+    for _, source in ordered:
+        for entry in entries_by_source.get(source["id"], []):
+            winner = winners.get(str(entry["name"]))
+            if winner is None:
+                winners[str(entry["name"])] = entry
+            else:
+                entry["preferred"] = False
+                entry["duplicate_of"] = winner["id"]
+
+
+def build_expected_skill_entries(
+    sources: list[dict[str, Any]], scans: dict[str, SourceScan]
+) -> list[dict[str, Any]]:
+    entries_by_source: dict[str, list[dict[str, Any]]] = {}
+    for source in sources:
+        scan = scans.get(source["id"])
+        if scan is not None:
+            entries_by_source[source["id"]] = make_skill_entries(source["id"], scan, source["tags"])
+    apply_skill_metadata(sources, entries_by_source)
+    return [entry for source in sources for entry in entries_by_source.get(source["id"], [])]
 
 
 def assemble_catalog(
@@ -657,6 +872,42 @@ def dump_catalog(catalog: dict[str, Any]) -> str:
     return json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
 
 
+def coverage_status(source_count: int, skill_count: int) -> str:
+    if source_count >= COVERAGE_MIN_SOURCES and skill_count >= COVERAGE_MIN_SKILLS:
+        return "Covered"
+    return "Under-covered"
+
+
+def _render_coverage_table(catalog: dict[str, Any]) -> list[str]:
+    sources = catalog["sources"]
+    skills = catalog["skills"]
+    stats: dict[str, dict[str, int]] = {}
+    category_by_source: dict[str, str] = {}
+    for source in sources:
+        category = str(source["category"])
+        category_by_source[str(source["id"])] = category
+        bucket = stats.setdefault(category, {"sources": 0, "skills": 0})
+        bucket["sources"] += 1
+    for skill in skills:
+        category = category_by_source.get(str(skill.get("source", "")))
+        if category is not None:
+            stats[category]["skills"] += 1
+
+    lines = [
+        "### Coverage by category",
+        "",
+        "| Category | Sources | Skills | Status |",
+        "| --- | ---: | ---: | --- |",
+    ]
+    for category in sorted(stats):
+        bucket = stats[category]
+        lines.append(
+            f"| {category} | {bucket['sources']} | {bucket['skills']} | "
+            f"{coverage_status(bucket['sources'], bucket['skills'])} |"
+        )
+    return lines
+
+
 def render_catalog_block(catalog: dict[str, Any]) -> str:
     sources = catalog.get("sources", [])
     skills = catalog.get("skills", [])
@@ -672,18 +923,20 @@ def render_catalog_block(catalog: dict[str, Any]) -> str:
             f"Last upstream update: {str(catalog.get('updated_at', ''))[:10]}"
         ),
         "",
-        "| Source | Category | Skills | License | Upstream | Synced |",
-        "| --- | --- | ---: | --- | --- | --- |",
+        "| Source | Category | Skills | License | Tags | Upstream | Synced |",
+        "| --- | --- | ---: | --- | --- | --- | --- |",
     ]
     for source in sources:
+        tags = ", ".join(str(tag) for tag in source.get("tags", []))
         lines.append(
-            "| [{name}]({path}) | {category} | {skill_count} | {license} | "
+            "| [{name}]({path}) | {category} | {skill_count} | {license} | {tags} | "
             "[{repo}]({url}) `{commit}` | {synced} |".format(
                 name=source["name"],
                 path=source["path"],
                 category=source["category"],
                 skill_count=source["skill_count"],
                 license=source["license"],
+                tags=tags,
                 repo=source["repo"],
                 url=source["url"],
                 commit=short_commit(str(source["commit"])),
@@ -691,10 +944,18 @@ def render_catalog_block(catalog: dict[str, Any]) -> str:
             )
         )
 
+    lines.extend(["", *_render_coverage_table(catalog), ""])
+
     by_source: dict[str, list[dict[str, Any]]] = {source["id"]: [] for source in sources}
+    skills_by_id: dict[str, dict[str, Any]] = {}
+    duplicate_targets: set[str] = set()
     for skill in skills:
         if skill.get("source") in by_source:
             by_source[skill["source"]].append(skill)
+        if isinstance(skill.get("id"), str):
+            skills_by_id[skill["id"]] = skill
+        if skill.get("duplicate_of"):
+            duplicate_targets.add(str(skill["duplicate_of"]))
 
     for source in sources:
         source_skills = by_source.get(source["id"], [])
@@ -707,13 +968,25 @@ def render_catalog_block(catalog: dict[str, Any]) -> str:
                     f"{len(source_skills)} skills · {summary}</summary>"
                 ),
                 "",
-                "| Skill | Folder |",
-                "| --- | --- |",
+                "| Skill | Folder | Tags | Notes |",
+                "| --- | --- | --- | --- |",
             ]
         )
         for skill in source_skills:
+            tags = ", ".join(str(tag) for tag in skill.get("tags", []))
+            note = ""
+            duplicate_of = skill.get("duplicate_of")
+            if duplicate_of:
+                target = skills_by_id.get(str(duplicate_of))
+                if target is not None:
+                    note = f"duplicate of [{target['name']}]({target['path']}/{SKILL_FILENAME})"
+                else:
+                    note = f"duplicate of {duplicate_of}"
+            elif skill.get("id") in duplicate_targets:
+                note = "preferred copy"
             lines.append(
-                f"| [{skill['name']}]({skill['path']}/{SKILL_FILENAME}) | `{skill['path']}` |"
+                f"| [{skill['name']}]({skill['path']}/{SKILL_FILENAME}) | "
+                f"`{skill['path']}` | {tags} | {note} |"
             )
         lines.extend(["", "</details>", ""])
 
@@ -740,6 +1013,606 @@ def replace_catalog_block(readme_text: str, block: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Static security audit
+# ---------------------------------------------------------------------------
+
+
+def _iter_script_files(root: Path) -> list[Path]:
+    files: list[Path] = []
+    if not root.is_dir() or root.is_symlink():
+        return files
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        current = Path(dirpath)
+        kept_dirs: list[str] = []
+        for dirname in sorted(dirnames):
+            if (current / dirname).is_symlink():
+                continue
+            kept_dirs.append(dirname)
+        dirnames[:] = kept_dirs
+        for filename in sorted(filenames):
+            path = current / filename
+            if path.is_symlink():
+                continue
+            if path.suffix.lower() in SCRIPT_EXTENSIONS:
+                files.append(path)
+    return files
+
+
+def build_audit(
+    sources: list[dict[str, Any]],
+    roots: dict[str, Path | None],
+    updated_at: str,
+) -> dict[str, Any]:
+    """Scan bundled script files for heuristic risk patterns."""
+    findings: list[dict[str, Any]] = []
+    script_count = 0
+    for source in sources:
+        root = roots.get(source["id"])
+        if root is None:
+            continue
+        for path in _iter_script_files(root):
+            try:
+                data = path.read_bytes()
+            except OSError:
+                continue
+            if b"\x00" in data[:8192]:
+                continue
+            script_count += 1
+            text = data.decode("utf-8", errors="replace")
+            rel_path = f"{SKILLS_DIRNAME}/{source['id']}/{path.relative_to(root).as_posix()}"
+            for line_number, line in enumerate(text.splitlines(), start=1):
+                for rule, severity, pattern in SCRIPT_RULES:
+                    if pattern.search(line) is None:
+                        continue
+                    normalized = " ".join(line.strip()[: AUDIT_EXCERPT_CHARS * 4].split())
+                    findings.append(
+                        {
+                            "path": rel_path,
+                            "rule": rule,
+                            "severity": severity,
+                            "line": line_number,
+                            "excerpt": normalized[:AUDIT_EXCERPT_CHARS],
+                        }
+                    )
+    findings.sort(key=lambda item: (item["path"], item["line"], item["rule"]))
+    by_severity = {severity: 0 for severity in AUDIT_SEVERITIES}
+    by_rule_counter: Counter[str] = Counter()
+    for finding in findings:
+        by_severity[finding["severity"]] += 1
+        by_rule_counter[finding["rule"]] += 1
+    return {
+        "schema_version": AUDIT_SCHEMA_VERSION,
+        "updated_at": updated_at,
+        "script_files_scanned": script_count,
+        "finding_count": len(findings),
+        "findings_by_severity": by_severity,
+        "findings_by_rule": {rule: by_rule_counter[rule] for rule in sorted(by_rule_counter)},
+        "findings": findings,
+    }
+
+
+def dump_audit(audit: dict[str, Any]) -> str:
+    return json.dumps(audit, indent=2, ensure_ascii=False) + "\n"
+
+
+def audit_summary(audit: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "schema_version": audit.get("schema_version"),
+        "updated_at": audit.get("updated_at"),
+        "script_files_scanned": audit.get("script_files_scanned", 0),
+        "finding_count": audit.get("finding_count", 0),
+        "findings_by_severity": audit.get("findings_by_severity", {}),
+        "findings_by_rule": audit.get("findings_by_rule", {}),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Static search site
+# ---------------------------------------------------------------------------
+
+
+SITE_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills Collection — Search</title>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-muted: #eef2f7;
+  --text: #16202b;
+  --muted: #4d5b6b;
+  --border: #d7dee8;
+  --accent: #145da0;
+  --accent-strong: #0e4a82;
+  --accent-soft: #e6f0fb;
+  --green: #0b663c;
+  --green-soft: #e2f4ea;
+  --amber: #7a4a00;
+  --amber-soft: #fdf0d5;
+  --danger: #9a2b2b;
+  --danger-soft: #fbe7e7;
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(16, 32, 53, 0.07);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1218;
+    --surface: #151c25;
+    --surface-muted: #1d2733;
+    --text: #e9eef5;
+    --muted: #a9b7c8;
+    --border: #2b3949;
+    --accent: #7cb7f0;
+    --accent-strong: #a7cff7;
+    --accent-soft: #17314c;
+    --green: #7fd6a6;
+    --green-soft: #133326;
+    --amber: #f0c475;
+    --amber-soft: #3a2c12;
+    --danger: #f3a1a1;
+    --danger-soft: #3b1b1b;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.55;
+}
+a { color: var(--accent); }
+a:hover { color: var(--accent-strong); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 8px 0;
+}
+.skip-link:focus { left: 0; }
+.wrap { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; }
+.hero {
+  background:
+    radial-gradient(900px 320px at 88% -10%, rgba(124, 183, 240, 0.28), transparent 60%),
+    radial-gradient(700px 280px at 8% 120%, rgba(127, 214, 166, 0.16), transparent 60%),
+    #10243f;
+  color: #f4f8fd;
+  padding: 2.7rem 0 2.2rem;
+}
+.hero h1 { margin: 0.15rem 0 0.55rem; font-size: clamp(1.9rem, 1.4rem + 2vw, 2.8rem); line-height: 1.15; letter-spacing: -0.02em; }
+.eyebrow { margin: 0; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; font-weight: 700; color: #a9c9a9; }
+.lede { margin: 0; max-width: 70ch; font-size: 1.03rem; color: #d4e0ee; }
+.hero-meta { margin: 1rem 0 0; font-size: 0.9rem; color: #b9c9dc; }
+.hero-meta a { color: #cfe4fb; }
+main { padding: 1.4rem 0 2.6rem; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(3, minmax(130px, 1fr));
+  gap: 0.9rem 1rem;
+  padding: 1.1rem;
+  align-items: end;
+}
+.field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.field label { font-size: 0.82rem; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; }
+input[type="search"], select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+input[type="search"]:focus, select:focus { border-color: var(--accent); }
+.field-check { justify-content: end; padding-bottom: 0.55rem; }
+.check { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.93rem; font-weight: 600; color: var(--text); cursor: pointer; }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.field-actions { justify-content: end; }
+button {
+  min-height: 42px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.button-primary { background: var(--accent); color: #ffffff; }
+.button-primary:hover { background: var(--accent-strong); }
+.button-secondary { background: var(--surface-muted); color: var(--text); border-color: var(--border); }
+.button-secondary:hover { border-color: var(--accent); }
+.status-row { display: flex; justify-content: space-between; align-items: center; margin: 1rem 0 0.8rem; }
+#status { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 1rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.card-title { margin: 0; font-size: 1.08rem; line-height: 1.3; overflow-wrap: anywhere; }
+.card-title a { color: var(--text); text-decoration: none; }
+.card-title a:hover { color: var(--accent); text-decoration: underline; }
+.badges { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.badge { display: inline-flex; align-items: center; padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+.badge-preferred { background: var(--green-soft); color: var(--green); }
+.badge-duplicate { background: var(--amber-soft); color: var(--amber); }
+.card-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; font-size: 0.83rem; color: var(--muted); }
+.dot { opacity: 0.65; }
+.duplicate-note { margin: 0; font-size: 0.8rem; color: var(--amber); overflow-wrap: anywhere; }
+.card-description { margin: 0; font-size: 0.92rem; color: var(--text); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.tag { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 6px; background: var(--surface-muted); color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+.card-path { margin: 0; color: var(--muted); font-size: 0.78rem; overflow-wrap: anywhere; }
+.card-path code { font-family: var(--mono); }
+.card-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: auto; padding-top: 0.3rem; font-size: 0.84rem; font-weight: 600; }
+.empty { margin: 1.4rem 0; padding: 1.5rem; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+.more-row { display: flex; justify-content: center; margin: 1.4rem 0 0; }
+.site-footer { border-top: 1px solid var(--border); background: var(--surface); padding: 1.4rem 0 2rem; color: var(--muted); font-size: 0.88rem; }
+.site-footer p { margin: 0.2rem 0; }
+.site-footer strong { color: var(--text); }
+.audit-rules { font-family: var(--mono); font-size: 0.8rem; overflow-wrap: anywhere; }
+.footer-meta { opacity: 0.9; }
+@media (max-width: 880px) {
+  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-search { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .wrap { width: min(100% - 1.25rem, 1180px); }
+  .hero { padding: 2rem 0 1.7rem; }
+  .controls { grid-template-columns: 1fr; }
+  .field-check { padding-bottom: 0; }
+  .field-actions { justify-content: stretch; }
+  .field-actions button { width: 100%; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Curated open-source skills</p>
+    <h1>Skills Collection</h1>
+    <p class="lede">__SUMMARY__</p>
+    <p class="hero-meta">Last upstream update: __UPDATED__ · <a href="__REPO_URL__/blob/main/README.md">README</a> · <a href="__REPO_URL__/blob/main/catalog.json">catalog.json</a> · <a href="__REPO_URL__/blob/main/audit.json">audit.json</a></p>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <noscript><p class="notice">Search and filters require JavaScript. The README, catalog.json, and audit.json links above remain available.</p></noscript>
+  <section class="panel controls" aria-label="Search and filters">
+    <div class="field field-search">
+      <label for="search">Search skills</label>
+      <input id="search" type="search" placeholder="Name, description, tag, source, or path" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category">__CATEGORY_OPTIONS__</select>
+    </div>
+    <div class="field">
+      <label for="source">Source</label>
+      <select id="source">__SOURCE_OPTIONS__</select>
+    </div>
+    <div class="field">
+      <label for="tag">Tag</label>
+      <select id="tag">__TAG_OPTIONS__</select>
+    </div>
+    <div class="field field-check">
+      <label class="check"><input id="hide-duplicates" type="checkbox"> <span>Hide duplicate skills</span></label>
+    </div>
+    <div class="field field-actions">
+      <button type="button" id="reset" class="button-secondary">Reset filters</button>
+    </div>
+  </section>
+  <div class="status-row">
+    <p id="status" role="status" aria-live="polite"></p>
+  </div>
+  <section id="results" class="grid" aria-label="Matching skills"></section>
+  <p id="empty" class="empty" hidden>No skills match your search and filters.</p>
+  <div class="more-row">
+    <button type="button" id="load-more" class="button-primary" hidden>Load more skills</button>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>Static security audit:</strong> __AUDIT_SUMMARY__</p>
+    <p class="audit-rules">__AUDIT_RULES__</p>
+    <p class="footer-meta">Findings are heuristic review signals, not proof of malicious behaviour. Generated from catalog.json and audit.json.</p>
+  </div>
+</footer>
+<script id="collection-data" type="application/json">__DATA_JSON__</script>
+<script>
+(() => {
+  "use strict";
+  const REPO_URL = "__SITE_REPO_URL__";
+  const PAGE_SIZE = 120;
+  const data = JSON.parse(document.getElementById("collection-data").textContent);
+  const catalog = data.catalog || { sources: [], skills: [] };
+  const sourcesById = new Map((catalog.sources || []).map((source) => [source.id, source]));
+  const skills = (catalog.skills || []).map((skill) => {
+    const source = sourcesById.get(skill.source) || {};
+    return {
+      id: skill.id,
+      name: skill.name,
+      sourceId: skill.source,
+      sourceName: source.name || skill.source,
+      category: source.category || "",
+      path: skill.path,
+      description: skill.description || "",
+      tags: Array.isArray(skill.tags) ? skill.tags : [],
+      duplicateOf: skill.duplicate_of || null,
+      preferredCopy: false,
+      searchText: ""
+    };
+  });
+  const duplicateTargets = new Set();
+  for (const skill of skills) {
+    if (skill.duplicateOf) duplicateTargets.add(skill.duplicateOf);
+  }
+  const byId = new Map();
+  for (const skill of skills) {
+    skill.preferredCopy = duplicateTargets.has(skill.id) && !skill.duplicateOf;
+    skill.searchText = [skill.name, skill.description, skill.tags.join(" "), skill.sourceName, skill.sourceId, skill.category, skill.path].join(" ").toLowerCase();
+    byId.set(skill.id, skill);
+  }
+  const searchInput = document.getElementById("search");
+  const categorySelect = document.getElementById("category");
+  const sourceSelect = document.getElementById("source");
+  const tagSelect = document.getElementById("tag");
+  const hideDuplicatesInput = document.getElementById("hide-duplicates");
+  const resultsEl = document.getElementById("results");
+  const emptyEl = document.getElementById("empty");
+  const statusEl = document.getElementById("status");
+  const loadMoreButton = document.getElementById("load-more");
+  const resetButton = document.getElementById("reset");
+  let filtered = [];
+  let rendered = 0;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function githubUrl(kind, path) {
+    const encoded = String(path || "").split("/").map(encodeURIComponent).join("/");
+    return REPO_URL + "/" + kind + "/main/" + encoded;
+  }
+
+  function renderCard(skill) {
+    const card = el("article", "card");
+    const head = el("div", "card-head");
+    const title = el("h2", "card-title");
+    const link = el("a", "", skill.name);
+    link.href = githubUrl("blob", skill.path) + "/SKILL.md";
+    link.target = "_blank";
+    link.rel = "noopener";
+    title.append(link);
+    head.append(title);
+    const badges = el("div", "badges");
+    if (skill.preferredCopy) badges.append(el("span", "badge badge-preferred", "Preferred copy"));
+    if (skill.duplicateOf) badges.append(el("span", "badge badge-duplicate", "Duplicate"));
+    if (badges.childNodes.length) head.append(badges);
+    card.append(head);
+
+    const meta = el("p", "card-meta");
+    meta.append(el("span", "", skill.sourceName));
+    if (skill.category) {
+      meta.append(el("span", "dot", "·"));
+      meta.append(el("span", "", skill.category));
+    }
+    card.append(meta);
+
+    if (skill.duplicateOf) {
+      const target = byId.get(skill.duplicateOf);
+      const label = target ? target.name + " (" + target.id + ")" : skill.duplicateOf;
+      card.append(el("p", "duplicate-note", "Duplicate of " + label));
+    }
+
+    card.append(el("p", "card-description", skill.description));
+
+    if (skill.tags.length) {
+      const tagRow = el("div", "tag-row");
+      for (const tag of skill.tags) tagRow.append(el("span", "tag", tag));
+      card.append(tagRow);
+    }
+
+    const pathLine = el("p", "card-path");
+    pathLine.append(el("code", "", skill.path));
+    card.append(pathLine);
+
+    const actions = el("div", "card-actions");
+    const folderLink = el("a", "", "Browse folder");
+    folderLink.href = githubUrl("tree", skill.path);
+    folderLink.target = "_blank";
+    folderLink.rel = "noopener";
+    const skillLink = el("a", "", "Open SKILL.md");
+    skillLink.href = githubUrl("blob", skill.path) + "/SKILL.md";
+    skillLink.target = "_blank";
+    skillLink.rel = "noopener";
+    actions.append(folderLink, skillLink);
+    card.append(actions);
+    return card;
+  }
+
+  function updateStatus() {
+    if (filtered.length === 0) {
+      statusEl.textContent = "Showing 0 of " + skills.length + " skills.";
+      return;
+    }
+    statusEl.textContent = "Showing " + rendered + " of " + filtered.length + " matching skills (" + skills.length + " total).";
+  }
+
+  function renderMore() {
+    const next = filtered.slice(rendered, rendered + PAGE_SIZE);
+    if (next.length === 0) {
+      loadMoreButton.hidden = true;
+      updateStatus();
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    for (const skill of next) fragment.append(renderCard(skill));
+    resultsEl.append(fragment);
+    rendered += next.length;
+    loadMoreButton.hidden = rendered >= filtered.length;
+    updateStatus();
+  }
+
+  function applyFilters() {
+    const terms = searchInput.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);
+    const category = categorySelect.value;
+    const source = sourceSelect.value;
+    const tag = tagSelect.value;
+    const hideDuplicates = hideDuplicatesInput.checked;
+    filtered = skills.filter((skill) => {
+      if (category && skill.category !== category) return false;
+      if (source && skill.sourceId !== source) return false;
+      if (tag && !skill.tags.includes(tag)) return false;
+      if (hideDuplicates && skill.duplicateOf) return false;
+      if (terms.length && !terms.every((term) => skill.searchText.includes(term))) return false;
+      return true;
+    });
+    rendered = 0;
+    resultsEl.replaceChildren();
+    emptyEl.hidden = filtered.length !== 0;
+    resultsEl.hidden = filtered.length === 0;
+    loadMoreButton.hidden = true;
+    renderMore();
+  }
+
+  function resetFilters() {
+    searchInput.value = "";
+    categorySelect.value = "";
+    sourceSelect.value = "";
+    tagSelect.value = "";
+    hideDuplicatesInput.checked = false;
+    applyFilters();
+  }
+
+  searchInput.addEventListener("input", applyFilters);
+  categorySelect.addEventListener("change", applyFilters);
+  sourceSelect.addEventListener("change", applyFilters);
+  tagSelect.addEventListener("change", applyFilters);
+  hideDuplicatesInput.addEventListener("change", applyFilters);
+  loadMoreButton.addEventListener("click", renderMore);
+  resetButton.addEventListener("click", resetFilters);
+  applyFilters();
+})();
+</script>
+</body>
+</html>
+"""
+
+
+def _render_options(options: list[tuple[str, str]]) -> str:
+    return "\n".join(
+        f'<option value="{html.escape(value, quote=True)}">{html.escape(label)}</option>'
+        for value, label in options
+    )
+
+
+def render_site(catalog: dict[str, Any], audit: dict[str, Any]) -> str:
+    """Render the deterministic, self-contained GitHub Pages search UI."""
+    sources = catalog.get("sources")
+    skills = catalog.get("skills")
+    if (
+        not isinstance(sources, list)
+        or not isinstance(skills, list)
+        or not all(isinstance(entry, dict) for entry in [*sources, *skills])
+    ):
+        raise SyncError("cannot render site: catalog structure is invalid")
+    try:
+        summary = (
+            f"{int(catalog['source_count']):,} sources · "
+            f"{int(catalog['skill_count']):,} skills · "
+            f"{int(catalog['total_files']):,} files · "
+            f"{human_size(int(catalog['total_bytes']))}"
+        )
+        updated = str(catalog["updated_at"])[:10]
+        categories = sorted({str(source["category"]) for source in sources})
+        tag_values = sorted(
+            {str(tag) for skill in skills for tag in skill.get("tags", [])}
+            | {str(tag) for source in sources for tag in source.get("tags", [])}
+        )
+        source_options = [(str(source["id"]), str(source["name"])) for source in sources]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise SyncError("cannot render site: catalog entries are incomplete") from exc
+
+    summary_data = audit_summary(audit)
+    severity = summary_data.get("findings_by_severity") or {}
+    by_rule = summary_data.get("findings_by_rule") or {}
+    audit_footer = (
+        f"{int(summary_data.get('script_files_scanned', 0)):,} script files scanned · "
+        f"{int(summary_data.get('finding_count', 0)):,} findings "
+        f"({int(severity.get('high', 0)):,} high, "
+        f"{int(severity.get('medium', 0)):,} medium, "
+        f"{int(severity.get('low', 0)):,} low)"
+    )
+    if by_rule:
+        rules_text = "Rules triggered: " + ", ".join(
+            f"{rule} ({count})" for rule, count in sorted(by_rule.items())
+        )
+    else:
+        rules_text = "No script findings matched the configured rules."
+
+    payload = json.dumps(
+        {"catalog": catalog, "audit": summary_data},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    payload = payload.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+
+    replacements = {
+        "__SUMMARY__": html.escape(summary, quote=False),
+        "__UPDATED__": html.escape(updated, quote=False),
+        "__REPO_URL__": html.escape(SITE_REPO_URL, quote=True),
+        "__SITE_REPO_URL__": SITE_REPO_URL,
+        "__CATEGORY_OPTIONS__": _render_options(
+            [("", "All categories"), *((c, c) for c in categories)]
+        ),
+        "__SOURCE_OPTIONS__": _render_options([("", "All sources"), *source_options]),
+        "__TAG_OPTIONS__": _render_options([("", "All tags"), *((tag, tag) for tag in tag_values)]),
+        "__AUDIT_SUMMARY__": html.escape(audit_footer, quote=False),
+        "__AUDIT_RULES__": html.escape(rules_text, quote=False),
+    }
+    page = SITE_TEMPLATE
+    for token, value in replacements.items():
+        page = page.replace(token, value)
+    return page.replace("__DATA_JSON__", payload)
+
+
+# ---------------------------------------------------------------------------
 # Offline validation
 # ---------------------------------------------------------------------------
 
@@ -756,6 +1629,39 @@ def read_catalog(repo_root: Path) -> tuple[dict[str, Any] | None, list[str]]:
     if not isinstance(catalog, dict):
         return None, [f"{CATALOG_FILE}: root must be a JSON object"]
     return catalog, []
+
+
+def read_audit(repo_root: Path) -> tuple[dict[str, Any] | None, str, list[str]]:
+    path = repo_root / AUDIT_FILE
+    if not path.is_file():
+        return None, "", [f"{AUDIT_FILE} is missing"]
+    try:
+        text = path.read_text(encoding="utf-8")
+        audit = json.loads(text)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return None, "", [f"{AUDIT_FILE}: cannot parse JSON: {exc}"]
+    if not isinstance(audit, dict):
+        return None, "", [f"{AUDIT_FILE}: root must be a JSON object"]
+    return audit, text, []
+
+
+def _check_audit_file(
+    audit: dict[str, Any],
+    audit_text: str,
+    expected: dict[str, Any] | None,
+    errors: list[str],
+) -> None:
+    if dump_audit(audit) != audit_text:
+        errors.append(
+            f"{AUDIT_FILE}: file is not canonically formatted; run: "
+            "python scripts/skills_sync.py sync"
+        )
+    if audit.get("schema_version") != AUDIT_SCHEMA_VERSION:
+        errors.append(f"{AUDIT_FILE}: schema_version must be {AUDIT_SCHEMA_VERSION}")
+    if expected is not None and audit != expected:
+        errors.append(
+            f"{AUDIT_FILE}: content is out of date; run: python scripts/skills_sync.py sync"
+        )
 
 
 def _check_license_text(
@@ -791,6 +1697,8 @@ def check_license_coverage(
     repo_root: Path,
     errors: list[str],
 ) -> None:
+    if source.get("license") == NOASSERTION_LICENSE:
+        return
     root_licenses = sorted(
         p for p in source_root.iterdir() if p.is_file() and LICENSE_FILE_PATTERN.match(p.name)
     )
@@ -890,7 +1798,18 @@ def _check_catalog(
             str(entry.get("commit", "")),
             str(entry.get("synced_at", "")),
         )
-        for field_name in ("name", "repo", "url", "ref", "category", "license", "summary", "path"):
+        for field_name in (
+            "name",
+            "repo",
+            "url",
+            "ref",
+            "category",
+            "license",
+            "summary",
+            "tags",
+            "preferred",
+            "path",
+        ):
             if entry.get(field_name) != expected[field_name]:
                 errors.append(
                     f"{CATALOG_FILE}: source '{source['id']}' field '{field_name}' is out of date "
@@ -904,11 +1823,7 @@ def _check_catalog(
                 )
 
     # Expected skill list built from disk scans.
-    expected_skills: list[dict[str, Any]] = []
-    for source in manifest["sources"]:
-        scan = scans.get(source["id"])
-        if scan is not None:
-            expected_skills.extend(make_skill_entries(source["id"], scan))
+    expected_skills = build_expected_skill_entries(manifest["sources"], scans)
 
     catalog_skill_ids = [entry.get("id") for entry in catalog_skills]
     duplicate_ids = sorted({sid for sid in catalog_skill_ids if catalog_skill_ids.count(sid) > 1})
@@ -1036,7 +1951,6 @@ def run_checks(repo_root: Path) -> tuple[list[str], list[str]]:
         errors.append(f"missing source folders in {SKILLS_DIRNAME}/: {', '.join(missing)}")
 
     scans: dict[str, SourceScan] = {}
-    name_owners: dict[str, list[str]] = {}
     for source in manifest["sources"]:
         source_root = skills_dir / source["id"]
         if source_root.is_symlink():
@@ -1044,22 +1958,37 @@ def run_checks(repo_root: Path) -> tuple[list[str], list[str]]:
             continue
         if not source_root.is_dir():
             continue
-        scan = scan_source_dir(source_root, source["id"], errors, warnings)
+        scan = scan_source_dir(
+            source_root,
+            source["id"],
+            errors,
+            warnings,
+            allow_mismatched_names=bool(source.get("allow_mismatched_names", False)),
+            allow_nested_skills=bool(source.get("allow_nested_skills", False)),
+        )
         scans[source["id"]] = scan
         check_license_coverage(source, source_root, scan, repo_root, errors)
-        for skill in scan.skills:
-            name_owners.setdefault(skill.name, []).append(f"{source['id']}/{skill.name}")
 
-    for name in sorted(name_owners):
-        owners = name_owners[name]
-        if len(owners) > 1:
-            warnings.append(
-                f"skill name '{name}' appears in multiple sources: {', '.join(owners)} "
-                "(uniqueness is guaranteed by the source-prefixed id)"
-            )
+    expected_entries = build_expected_skill_entries(manifest["sources"], scans)
+    entries_by_name: dict[str, list[dict[str, Any]]] = {}
+    for entry in expected_entries:
+        entries_by_name.setdefault(str(entry["name"]), []).append(entry)
+    for name in sorted(entries_by_name):
+        entries = entries_by_name[name]
+        if len(entries) <= 1:
+            continue
+        preferred = next(
+            (entry["id"] for entry in entries if entry.get("duplicate_of") is None),
+            entries[0]["id"],
+        )
+        ids = ", ".join(str(entry["id"]) for entry in entries)
+        warnings.append(
+            f"skill name '{name}' appears in multiple skills: {ids} (preferred copy: {preferred})"
+        )
 
     catalog, catalog_errors = read_catalog(repo_root)
     errors.extend(catalog_errors)
+    renderable = False
     if catalog is not None:
         catalog_path = repo_root / CATALOG_FILE
         try:
@@ -1085,10 +2014,67 @@ def run_checks(repo_root: Path) -> tuple[list[str], list[str]]:
     notices_path = repo_root / NOTICES_FILE
     if notices_path.is_file():
         notices_text = notices_path.read_text(encoding="utf-8", errors="replace")
+        notices_lower = notices_text.lower()
+        noassertion_sources: list[str] = []
         for source in manifest["sources"]:
             url = f"https://github.com/{source['repo']}"
             if url not in notices_text:
                 errors.append(f"{NOTICES_FILE}: missing attribution entry for {url}")
+                continue
+            if source.get("license") == NOASSERTION_LICENSE:
+                noassertion_sources.append(url)
+                context = " ".join(
+                    line for line in notices_text.splitlines() if url in line
+                ).lower()
+                if "no license" not in context:
+                    errors.append(
+                        f"{NOTICES_FILE}: NOASSERTION source {url} must state that "
+                        "upstream declares no license"
+                    )
+        if noassertion_sources:
+            for marker in ("copyright", "request"):
+                if marker not in notices_lower:
+                    errors.append(
+                        f"{NOTICES_FILE}: NOASSERTION sources require a notice mentioning "
+                        f"'{marker}'"
+                    )
+
+    expected_audit: dict[str, Any] | None = None
+    if catalog is not None:
+        updated_at = catalog.get("updated_at")
+        if isinstance(updated_at, str) and TIMESTAMP_PATTERN.fullmatch(updated_at):
+            roots: dict[str, Path | None] = {}
+            for source in manifest["sources"]:
+                root = skills_dir / source["id"]
+                if root.is_dir() and not root.is_symlink():
+                    roots[source["id"]] = root
+                else:
+                    roots[source["id"]] = None
+            expected_audit = build_audit(manifest["sources"], roots, updated_at)
+        audit, audit_text, audit_errors = read_audit(repo_root)
+        errors.extend(audit_errors)
+        if audit is not None:
+            _check_audit_file(audit, audit_text, expected_audit, errors)
+        if renderable and expected_audit is not None:
+            site_path = repo_root / SITE_FILE
+            if site_path.is_file():
+                try:
+                    site_text = site_path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError) as exc:
+                    errors.append(f"{SITE_FILE}: cannot read file: {exc}")
+                else:
+                    try:
+                        expected_site = render_site(catalog, expected_audit)
+                    except (KeyError, TypeError, ValueError, SyncError):
+                        errors.append(
+                            f"{SITE_FILE}: cannot render the site from catalog.json and audit.json"
+                        )
+                    else:
+                        if site_text != expected_site:
+                            errors.append(
+                                f"{SITE_FILE}: file is out of date; run: "
+                                "python scripts/skills_sync.py sync"
+                            )
 
     return errors, warnings
 
@@ -1337,6 +2323,8 @@ class SyncReport:
     readme_changed: bool
     summary: str
     notes: list[str]
+    audit_changed: bool = False
+    site_changed: bool = False
 
     @property
     def no_changes(self) -> bool:
@@ -1345,6 +2333,8 @@ class SyncReport:
             or self.removed_sources
             or self.catalog_changed
             or self.readme_changed
+            or self.audit_changed
+            or self.site_changed
         )
 
 
@@ -1420,19 +2410,71 @@ def _describe_sync(
     return header + "\n\n" + "\n".join(lines) + "\n"
 
 
-def _disk_matches_scan(repo_root: Path, source_id: str, scan: SourceScan) -> bool:
+def _disk_matches_scan(repo_root: Path, source: dict[str, Any], scan: SourceScan) -> bool:
     """Return True when the working tree copy already matches the staged scan."""
+    source_id = source["id"]
     disk_root = repo_root / SKILLS_DIRNAME / source_id
     if not disk_root.is_dir() or disk_root.is_symlink():
         return False
     disk_errors: list[str] = []
     disk_warnings: list[str] = []
-    disk_scan = scan_source_dir(disk_root, source_id, disk_errors, disk_warnings)
+    disk_scan = scan_source_dir(
+        disk_root,
+        source_id,
+        disk_errors,
+        disk_warnings,
+        allow_mismatched_names=bool(source.get("allow_mismatched_names", False)),
+        allow_nested_skills=bool(source.get("allow_nested_skills", False)),
+    )
     return (
         not disk_errors
         and disk_scan.digest == scan.digest
         and disk_scan.file_count == scan.file_count
     )
+
+
+def _valid_previous_skill_entries(entries: Any) -> bool:
+    return isinstance(entries, list) and all(
+        isinstance(entry, dict) and set(entry) == set(SKILL_ENTRY_KEYS) for entry in entries
+    )
+
+
+def _decode_optional(data: bytes | None) -> str | None:
+    if data is None:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def _refresh_previous_source_entry(
+    source: dict[str, Any], previous: dict[str, Any]
+) -> dict[str, Any]:
+    """Update manifest-derived fields on an unselected source entry."""
+    return {
+        "id": source["id"],
+        "name": source["name"],
+        "repo": source["repo"],
+        "url": f"https://github.com/{source['repo']}",
+        "ref": source["ref"],
+        "category": source["category"],
+        "license": source["license"],
+        "summary": source["summary"],
+        "tags": list(source["tags"]),
+        "preferred": bool(source.get("preferred", False)),
+        "path": f"{SKILLS_DIRNAME}/{source['id']}",
+        "commit": previous["commit"],
+        "synced_at": previous["synced_at"],
+        "skill_count": previous["skill_count"],
+        "file_count": previous["file_count"],
+        "bytes": previous["bytes"],
+        "digest": previous["digest"],
+    }
+
+
+def _refresh_previous_skill_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    return {key: entry[key] for key in SKILL_ENTRY_KEYS}
 
 
 def _valid_previous_entry(entry: Any) -> bool:
@@ -1458,13 +2500,14 @@ def sync_collection(
     summary_file: Path | None = None,
     keep_work: bool = False,
 ) -> SyncReport:
-    """Refresh vendored skills, catalog.json and README.md from upstream repositories."""
+    """Refresh vendored skills, catalog.json, README.md, audit.json and the static site."""
     manifest, manifest_errors = read_manifest(repo_root)
     if manifest is None:
         raise SyncError("invalid sources.json:\n" + "\n".join(f"- {e}" for e in manifest_errors))
 
     sources: list[dict[str, Any]] = manifest["sources"]
     manifest_ids = [source["id"] for source in sources]
+    manifest_by_id = {source["id"]: source for source in sources}
     if only:
         unknown = sorted(set(only) - set(manifest_ids))
         if unknown:
@@ -1492,6 +2535,8 @@ def sync_collection(
 
     catalog_path = repo_root / CATALOG_FILE
     readme_path = repo_root / README_FILE
+    audit_path = repo_root / AUDIT_FILE
+    site_path = repo_root / SITE_FILE
     old_catalog_bytes = catalog_path.read_bytes() if catalog_path.is_file() else None
     if not readme_path.is_file():
         raise SyncError(f"{README_FILE} is missing; it must contain the catalog markers")
@@ -1503,6 +2548,8 @@ def sync_collection(
     _, marker_error = extract_catalog_block(old_readme_text)
     if marker_error:
         raise SyncError(f"{README_FILE}: {marker_error}")
+    old_audit_bytes = audit_path.read_bytes() if audit_path.is_file() else None
+    old_site_bytes = site_path.read_bytes() if site_path.is_file() else None
 
     work_root = Path(tempfile.mkdtemp(prefix="skills-sync-"))
     print(f"Preparing {len(selected)} source(s) in {work_root}")
@@ -1515,7 +2562,12 @@ def sync_collection(
         for source in selected:
             stage_root = fetched[source["id"]].stage_dir
             scans[source["id"]] = scan_source_dir(
-                stage_root, source["id"], scan_errors, scan_warnings
+                stage_root,
+                source["id"],
+                scan_errors,
+                scan_warnings,
+                allow_mismatched_names=bool(source.get("allow_mismatched_names", False)),
+                allow_nested_skills=bool(source.get("allow_nested_skills", False)),
             )
         if scan_errors:
             raise SyncError(
@@ -1524,7 +2576,7 @@ def sync_collection(
             )
 
         source_entries: list[dict[str, Any]] = []
-        skill_entries: list[dict[str, Any]] = []
+        entries_by_source: dict[str, list[dict[str, Any]]] = {}
         for source in sources:
             source_id = source["id"]
             if source_id in selected_ids:
@@ -1543,7 +2595,7 @@ def sync_collection(
                     commit = fetch.commit
                     synced_at = timestamp
                 source_entries.append(make_source_entry(source, scan, commit, synced_at))
-                skill_entries.extend(make_skill_entries(source_id, scan))
+                entries_by_source[source_id] = make_skill_entries(source_id, scan, source["tags"])
             else:
                 previous = old_entries.get(source_id)
                 if not _valid_previous_entry(previous):
@@ -1551,21 +2603,27 @@ def sync_collection(
                         f"source '{source_id}' has no valid catalog entry; run a full sync without --only"
                     )
                 assert previous is not None
-                source_entries.append(previous)
-                skill_entries.extend(old_skills_by_source.get(source_id, []))
+                previous_skills = old_skills_by_source.get(source_id, [])
+                if not _valid_previous_skill_entries(previous_skills) or len(
+                    previous_skills
+                ) != int(previous.get("skill_count", -1)):
+                    raise SyncError(
+                        f"source '{source_id}' has invalid catalog skill entries; run a full sync without --only"
+                    )
+                source_entries.append(_refresh_previous_source_entry(source, previous))
+                entries_by_source[source_id] = [
+                    _refresh_previous_skill_entry(entry) for entry in previous_skills
+                ]
+
+        apply_skill_metadata(sources, entries_by_source)
+        skill_entries = [
+            entry for source in sources for entry in entries_by_source.get(source["id"], [])
+        ]
 
         updated_at = max(entry["synced_at"] for entry in source_entries)
         catalog = assemble_catalog(source_entries, skill_entries, updated_at)
         catalog_text = dump_catalog(catalog)
-
-        if old_catalog_bytes is not None:
-            try:
-                old_catalog_text: str | None = old_catalog_bytes.decode("utf-8")
-            except UnicodeDecodeError:
-                old_catalog_text = None
-        else:
-            old_catalog_text = None
-        catalog_changed = old_catalog_text != catalog_text
+        catalog_changed = _decode_optional(old_catalog_bytes) != catalog_text
 
         new_block = render_catalog_block(catalog)
         existing_block, _ = extract_catalog_block(old_readme_text)
@@ -1575,11 +2633,27 @@ def sync_collection(
             new_readme_text = replace_catalog_block(old_readme_text, new_block)
         readme_changed = new_readme_text != old_readme_text
 
+        audit_roots: dict[str, Path | None] = {}
+        for source in sources:
+            source_id = source["id"]
+            if source_id in selected_ids:
+                audit_roots[source_id] = fetched[source_id].stage_dir
+            else:
+                disk_root = repo_root / SKILLS_DIRNAME / source_id
+                audit_roots[source_id] = (
+                    disk_root if disk_root.is_dir() and not disk_root.is_symlink() else None
+                )
+        audit = build_audit(sources, audit_roots, updated_at)
+        audit_text = dump_audit(audit)
+        audit_changed = _decode_optional(old_audit_bytes) != audit_text
+        site_text = render_site(catalog, audit)
+        site_changed = _decode_optional(old_site_bytes) != site_text
+
         new_entries_by_id = {entry["id"]: entry for entry in source_entries}
         disk_mismatch = {
             source_id
             for source_id in selected_ids
-            if not _disk_matches_scan(repo_root, source_id, scans[source_id])
+            if not _disk_matches_scan(repo_root, manifest_by_id[source_id], scans[source_id])
         }
         changed_ids = [
             source_id
@@ -1619,6 +2693,8 @@ def sync_collection(
             readme_changed=readme_changed,
             summary=summary,
             notes=notes,
+            audit_changed=audit_changed,
+            site_changed=site_changed,
         )
 
         if report.no_changes and not stale_entries:
@@ -1634,8 +2710,12 @@ def sync_collection(
             stale_entries=stale_entries,
             catalog_text=catalog_text if catalog_changed else None,
             readme_text=new_readme_text if readme_changed else None,
+            audit_text=audit_text if audit_changed else None,
+            site_text=site_text if site_changed else None,
             old_catalog_bytes=old_catalog_bytes,
             old_readme_bytes=old_readme_bytes,
+            old_audit_bytes=old_audit_bytes,
+            old_site_bytes=old_site_bytes,
         )
 
         for note in notes:
@@ -1666,8 +2746,12 @@ def _apply_sync(
     stale_entries: list[str],
     catalog_text: str | None,
     readme_text: str | None,
+    audit_text: str | None,
+    site_text: str | None,
     old_catalog_bytes: bytes | None,
     old_readme_bytes: bytes | None,
+    old_audit_bytes: bytes | None,
+    old_site_bytes: bytes | None,
 ) -> None:
     """Swap staged sources into place, then validate; roll back on any failure."""
     skills_dir = repo_root / SKILLS_DIRNAME
@@ -1676,6 +2760,10 @@ def _apply_sync(
     moved_old: list[tuple[Path, Path]] = []
     catalog_path = repo_root / CATALOG_FILE
     readme_path = repo_root / README_FILE
+    audit_path = repo_root / AUDIT_FILE
+    site_path = repo_root / SITE_FILE
+    site_dir = repo_root / SITE_DIR
+    site_dir_existed = site_dir.is_dir()
     try:
         for name in [*changed_ids, *stale_entries]:
             dest = skills_dir / name
@@ -1691,6 +2779,10 @@ def _apply_sync(
             atomic_write_text(catalog_path, catalog_text)
         if readme_text is not None:
             atomic_write_text(readme_path, readme_text)
+        if audit_text is not None:
+            atomic_write_text(audit_path, audit_text)
+        if site_text is not None:
+            atomic_write_text(site_path, site_text)
 
         errors, warnings = run_checks(repo_root)
         for warning in warnings:
@@ -1713,6 +2805,10 @@ def _apply_sync(
                 os.replace(backup, dest)
         restore_bytes(catalog_path, old_catalog_bytes)
         restore_bytes(readme_path, old_readme_bytes)
+        restore_bytes(audit_path, old_audit_bytes)
+        restore_bytes(site_path, old_site_bytes)
+        if not site_dir_existed and site_dir.exists():
+            shutil.rmtree(site_dir, ignore_errors=True)
         raise
     finally:
         shutil.rmtree(backup_dir, ignore_errors=True)
@@ -1736,13 +2832,19 @@ def _build_parser() -> argparse.ArgumentParser:
 
     sync_parser = subparsers.add_parser(
         "sync",
-        help="fetch upstream repositories and refresh skills/, catalog.json and README.md",
+        help=(
+            "fetch upstream repositories and refresh skills/, catalog.json, README.md, "
+            "audit.json and site/index.html"
+        ),
     )
     sync_parser.add_argument(
         "--only",
         action="append",
         metavar="SOURCE",
-        help="sync only this source id (repeatable); other sources keep their current catalog entry",
+        help=(
+            "sync only this source id (repeatable); other sources keep their vendored files "
+            "and refresh catalog metadata"
+        ),
     )
     sync_parser.add_argument(
         "--jobs",
@@ -1772,7 +2874,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     check_parser = subparsers.add_parser(
         "check",
-        help="validate the manifest, vendored files, catalog and README offline",
+        help="validate the manifest, vendored files, catalog, README, audit and site offline",
     )
     check_parser.add_argument(
         "--repo-root",

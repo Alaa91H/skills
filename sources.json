@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sources": [
     {
       "id": "anthropics",
@@ -23,6 +23,13 @@
           "dest": "THIRD_PARTY_NOTICES.md",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "documents",
+        "design",
+        "slides",
+        "spreadsheets",
+        "pdf"
       ]
     },
     {
@@ -44,6 +51,13 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "software-engineering",
+        "planning",
+        "debugging",
+        "testing",
+        "code-review"
       ]
     },
     {
@@ -70,6 +84,12 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "software-engineering",
+        "productivity",
+        "planning",
+        "typescript"
       ]
     },
     {
@@ -106,6 +126,13 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "software-engineering",
+        "web-performance",
+        "testing",
+        "security",
+        "delivery"
       ]
     },
     {
@@ -127,6 +154,13 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "design",
+        "frontend",
+        "motion",
+        "interaction",
+        "animation"
       ]
     },
     {
@@ -148,6 +182,13 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "design",
+        "ui-ux",
+        "frontend",
+        "charts",
+        "slides"
       ]
     },
     {
@@ -174,6 +215,14 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "marketing",
+        "seo",
+        "copywriting",
+        "cro",
+        "analytics",
+        "pricing"
       ]
     },
     {
@@ -195,6 +244,14 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "ml",
+        "datasets",
+        "training",
+        "inference",
+        "spaces",
+        "gradio"
       ]
     },
     {
@@ -216,6 +273,12 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "obsidian",
+        "markdown",
+        "knowledge-management",
+        "cli"
       ]
     },
     {
@@ -237,6 +300,11 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "writing",
+        "editing",
+        "copy-editing"
       ]
     },
     {
@@ -258,6 +326,11 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "security",
+        "audit",
+        "vulnerability"
       ]
     },
     {
@@ -279,6 +352,14 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "cloud",
+        "cloudflare",
+        "workers",
+        "storage",
+        "email",
+        "performance"
       ]
     },
     {
@@ -300,6 +381,13 @@
           "dest": "LICENSE",
           "mode": "file"
         }
+      ],
+      "tags": [
+        "mobile",
+        "react-native",
+        "expo",
+        "ios",
+        "android"
       ]
     },
     {
@@ -310,6 +398,407 @@
       "category": "Software Engineering",
       "license": "MIT",
       "summary": "A lean-engineering lens for reviews and audits: the smallest sufficient change, less bloat, and explicit trade-offs.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ],
+      "tags": [
+        "software-engineering",
+        "code-review",
+        "refactoring",
+        "audit"
+      ]
+    },
+    {
+      "id": "google",
+      "name": "Google Skills",
+      "repo": "google/skills",
+      "ref": "main",
+      "category": "Google Cloud & Ads",
+      "license": "Apache-2.0",
+      "summary": "Google skills for Google Cloud, Google Ads, Analytics, and developer workflows.",
+      "tags": [
+        "google-cloud",
+        "google-ads",
+        "google-analytics",
+        "cloud",
+        "advertising",
+        "analytics",
+        "developers"
+      ],
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "tree"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "k-dense",
+      "name": "Scientific Agent Skills",
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "ref": "main",
+      "category": "Scientific Research",
+      "license": "MIT",
+      "summary": "Scientific workflows spanning bioinformatics, chemistry, biology, data analysis, and research automation.",
+      "tags": [
+        "science",
+        "research",
+        "bioinformatics",
+        "chemistry",
+        "data-analysis",
+        "biology",
+        "ml"
+      ],
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE.md",
+          "dest": "LICENSE.md",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI Plugin Skills",
+      "repo": "openai/plugins",
+      "ref": "main",
+      "category": "OpenAI Ecosystem",
+      "license": "NOASSERTION",
+      "summary": "Skills published in OpenAI's plugin marketplace: product, engineering, data, design, productivity, security, and SaaS integrations.",
+      "tags": [
+        "openai",
+        "plugins",
+        "productivity",
+        "apps",
+        "security",
+        "cloud",
+        "design",
+        "data-analysis"
+      ],
+      "allow_mismatched_names": true,
+      "allow_nested_skills": true,
+      "mounts": [
+        {
+          "src": "plugins/adobe/skills",
+          "dest": "adobe",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/airtable/skills",
+          "dest": "airtable",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/boltz-api-cli/skills",
+          "dest": "boltz-api-cli",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/build-ios-apps/skills",
+          "dest": "build-ios-apps",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/build-macos-apps/skills",
+          "dest": "build-macos-apps",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/build-web-apps/skills",
+          "dest": "build-web-apps",
+          "mode": "tree",
+          "exclude": [
+            "react-best-practices/AGENTS.md",
+            "supabase-best-practices/AGENTS.md"
+          ]
+        },
+        {
+          "src": "plugins/build-web-data-visualization/skills",
+          "dest": "build-web-data-visualization",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/canva/skills",
+          "dest": "canva",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/chatcut/skills",
+          "dest": "chatcut",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/circleci/skills",
+          "dest": "circleci",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/cloudflare/skills",
+          "dest": "cloudflare",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/coderabbit/skills",
+          "dest": "coderabbit",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/codex-security/skills",
+          "dest": "codex-security",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/creative-production/skills",
+          "dest": "creative-production",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/data-analytics/skills",
+          "dest": "data-analytics",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/daybreak-red-team/skills",
+          "dest": "daybreak-red-team",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/defense-factory/skills",
+          "dest": "defense-factory",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/dropbox/skills",
+          "dest": "dropbox",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/expo/skills",
+          "dest": "expo",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/figma/skills",
+          "dest": "figma",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/game-studio/skills",
+          "dest": "game-studio",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/google-drive/skills",
+          "dest": "google-drive",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/higgsfield/skills",
+          "dest": "higgsfield",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/hyperframes/skills",
+          "dest": "hyperframes",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/life-science-research/skills",
+          "dest": "life-science-research",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/magicpath/skills",
+          "dest": "magicpath",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/mixpanel-headless/skills",
+          "dest": "mixpanel-headless",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/ngs-analysis/skills",
+          "dest": "ngs-analysis",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/notion/skills",
+          "dest": "notion",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/nvidia/skills",
+          "dest": "nvidia",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/openai-ads-conversions/skills",
+          "dest": "openai-ads-conversions",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/openai-developers/skills",
+          "dest": "openai-developers",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/plugin-eval/skills",
+          "dest": "plugin-eval",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/posthog/skills",
+          "dest": "posthog",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/product-design/skills",
+          "dest": "product-design",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/public-equity-investing/skills",
+          "dest": "public-equity-investing",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/remotion/skills",
+          "dest": "remotion",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/sentry/skills",
+          "dest": "sentry",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/shopify/skills",
+          "dest": "shopify",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/sofa/skills",
+          "dest": "sofa",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/stripe/skills",
+          "dest": "stripe",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/supabase/skills",
+          "dest": "supabase",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/superpowers/skills",
+          "dest": "superpowers",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/temporal/skills",
+          "dest": "temporal",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/test-android-apps/skills",
+          "dest": "test-android-apps",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/twilio-developer-kit/skills",
+          "dest": "twilio-developer-kit",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/vercel/skills",
+          "dest": "vercel",
+          "mode": "tree",
+          "exclude": [
+            "react-best-practices/AGENTS.md"
+          ]
+        },
+        {
+          "src": "plugins/zoom/skills",
+          "dest": "zoom",
+          "mode": "tree"
+        },
+        {
+          "src": "plugins/zotero/skills",
+          "dest": "zotero",
+          "mode": "tree"
+        },
+        {
+          "src": ".agents/skills/plugin-creator",
+          "dest": "plugin-creator",
+          "mode": "tree"
+        }
+      ]
+    },
+    {
+      "id": "remotion-dev",
+      "name": "Remotion Skills",
+      "repo": "remotion-dev/skills",
+      "ref": "main",
+      "category": "Media & Video",
+      "license": "NOASSERTION",
+      "summary": "Official Remotion skills for building programmatic videos with React, from composition and animation to rendering.",
+      "tags": [
+        "video",
+        "react",
+        "animation",
+        "media",
+        "programmatic-video"
+      ],
+      "preferred": true,
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        }
+      ]
+    },
+    {
+      "id": "leonxlnx",
+      "name": "Taste Skill",
+      "repo": "Leonxlnx/taste-skill",
+      "ref": "main",
+      "category": "Design & Frontend",
+      "license": "MIT",
+      "summary": "Design taste and frontend craft skills for polished interfaces, visual direction, illustration, and copywriting.",
+      "tags": [
+        "design",
+        "taste",
+        "frontend",
+        "illustration",
+        "image-generation",
+        "copywriting"
+      ],
+      "allow_mismatched_names": true,
+      "allow_nested_skills": true,
       "mounts": [
         {
           "src": "skills",
