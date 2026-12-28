@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Check formatting
+        run: ruff format --check .
+      - name: Run tests
+        run: pytest -q
+      - name: Validate collection
+        run: python scripts/skills_sync.py check
+
+  sync:
+    name: Sync upstream sources
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Sync from upstream repositories
+        run: python scripts/skills_sync.py sync --summary-file "$RUNNER_TEMP/sync-summary.md"
+      - name: Validate synced collection
+        run: python scripts/skills_sync.py check
+      - name: Commit and push changes
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No upstream changes to commit."
+            exit 0
+          fi
+          git config user.name "Alaa"
+          git config user.email "143001551+Alaa91H@users.noreply.github.com"
+          git add -A skills catalog.json README.md
+          if git diff --cached --quiet; then
+            echo "No tracked changes to commit."
+            exit 0
+          fi
+          body="$(cat "$RUNNER_TEMP/sync-summary.md" 2>/dev/null || true)"
+          if [ -n "$body" ]; then
+            git commit -m "chore(skills): sync upstream sources" -m "$body"
+          else
+            git commit -m "chore(skills): sync upstream sources"
+          fi
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Verify tag is on main
+        env:
+          TAG_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$TAG_COMMIT" origin/main
+      - name: Build release assets
+        run: python scripts/release.py build --tag "$GITHUB_REF_NAME" --out dist
+      - name: Extract release notes
+        run: python scripts/release.py notes --tag "$GITHUB_REF_NAME" --out dist/release-notes.md
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          args=(--verify-tag --title "v${TAG_NAME#v}" --notes-file dist/release-notes.md)
+          case "$TAG_NAME" in
+            *-*) args+=(--prerelease --latest=false) ;;
+            *) args+=(--latest) ;;
+          esac
+          gh release create "$TAG_NAME" "dist/skills-${TAG_NAME}.tar.gz" "dist/skills-${TAG_NAME}.tar.gz.sha256" "${args[@]}"

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Sync and release scratch output
+.sync-backup-*/
+dist/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
