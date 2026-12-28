@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "anthropics",
+      "name": "Anthropic Skills",
+      "repo": "anthropics/skills",
+      "ref": "main",
+      "category": "Documents & Design",
+      "license": "Apache-2.0",
+      "summary": "Official skills for document processing, visual design, and technical authoring.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children",
+          "exclude": [
+            "doc-coauthoring"
+          ]
+        },
+        {
+          "src": "THIRD_PARTY_NOTICES.md",
+          "dest": "THIRD_PARTY_NOTICES.md",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "obra",
+      "name": "Superpowers",
+      "repo": "obra/superpowers",
+      "ref": "main",
+      "category": "Software Engineering",
+      "license": "MIT",
+      "summary": "A structured software development methodology covering planning, implementation, debugging, review, and delivery.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "mattpocock",
+      "name": "Matt Pocock's Skills",
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "category": "Software Engineering",
+      "license": "MIT",
+      "summary": "Practical engineering and productivity workflows for planning, coding, reviewing, and explaining technical work.",
+      "mounts": [
+        {
+          "src": "skills/engineering",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "skills/productivity",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "addyosmani",
+      "name": "Addy Osmani's Engineering Skills",
+      "repo": "addyosmani/agent-skills",
+      "ref": "main",
+      "category": "Software Engineering",
+      "license": "MIT",
+      "summary": "Production-focused engineering playbooks covering planning, implementation, testing, performance, security, and delivery.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "skills",
+          "mode": "tree"
+        },
+        {
+          "src": "agents",
+          "dest": "agents",
+          "mode": "tree"
+        },
+        {
+          "src": "references",
+          "dest": "references",
+          "mode": "tree"
+        },
+        {
+          "src": "docs/agents.md",
+          "dest": "docs/agents.md",
+          "mode": "file"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "emilkowalski",
+      "name": "Emil Kowalski's Design Engineering Skills",
+      "repo": "emilkowalski/skills",
+      "ref": "main",
+      "category": "Design & Frontend",
+      "license": "MIT",
+      "summary": "Interface design, motion, and interaction craft for web and mobile products.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "nextlevelbuilder",
+      "name": "UI/UX Pro Max",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "ref": "main",
+      "category": "Design & Frontend",
+      "license": "MIT",
+      "summary": "Design intelligence for polished interfaces across web, mobile, and slides, backed by searchable style and component datasets.",
+      "mounts": [
+        {
+          "src": ".claude/skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "coreyhaines31",
+      "name": "Marketing Skills",
+      "repo": "coreyhaines31/marketingskills",
+      "ref": "main",
+      "category": "Marketing & Growth",
+      "license": "MIT",
+      "summary": "Go-to-market playbooks for positioning, copywriting, SEO, conversion, analytics, pricing, and growth.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "skills",
+          "mode": "tree"
+        },
+        {
+          "src": "tools",
+          "dest": "tools",
+          "mode": "tree"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "huggingface",
+      "name": "Hugging Face Skills",
+      "repo": "huggingface/skills",
+      "ref": "main",
+      "category": "Data & ML",
+      "license": "Apache-2.0",
+      "summary": "Workflows for the Hugging Face ecosystem: datasets, training, Spaces, Gradio, and cloud deployments.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "obsidianmd",
+      "name": "Obsidian Skills",
+      "repo": "obsidianmd/obsidian-skills",
+      "ref": "main",
+      "category": "Knowledge Management",
+      "license": "MIT",
+      "summary": "Authoring and automation for Obsidian vaults, Markdown extensions, Bases, JSON Canvas, and CLI workflows.",
+      "mounts": [
+        {
+          "src": "plugins/obsidian/skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "blader",
+      "name": "Humanizer",
+      "repo": "blader/humanizer",
+      "ref": "main",
+      "category": "Writing & Communication",
+      "license": "MIT",
+      "summary": "Editing checklist that removes formulaic patterns and restores a natural, varied writing voice.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-security",
+      "name": "Cloudflare Security Audit",
+      "repo": "cloudflare/security-audit-skill",
+      "ref": "main",
+      "category": "Security",
+      "license": "MIT",
+      "summary": "Multi-phase security audit methodology with independently verified, machine-readable findings.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare Developer Skills",
+      "repo": "cloudflare/skills",
+      "ref": "main",
+      "category": "Cloud & Platform",
+      "license": "Apache-2.0",
+      "summary": "Build, deploy, and operate on Cloudflare: Workers, Durable Objects, storage, email, and performance tooling.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "expo",
+      "name": "Expo Skills",
+      "repo": "expo/skills",
+      "ref": "main",
+      "category": "Mobile Development",
+      "license": "MIT",
+      "summary": "React Native and Expo workflows: routing, UI, animations, native modules, builds, updates, and store delivery.",
+      "mounts": [
+        {
+          "src": "plugins/expo/skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
+      "id": "ponytail",
+      "name": "Ponytail",
+      "repo": "DietrichGebert/ponytail",
+      "ref": "main",
+      "category": "Software Engineering",
+      "license": "MIT",
+      "summary": "A lean-engineering lens for reviews and audits: the smallest sufficient change, less bloat, and explicit trade-offs.",
+      "mounts": [
+        {
+          "src": "skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    }
+  ]
+}
