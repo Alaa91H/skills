@@ -16,7 +16,7 @@ A curated collection of widely used, high-quality skill packages gathered from l
 ## Collection
 
 <!-- catalog:start -->
-**19 sources · 1264 skills · 14,889 files · 219.3 MB** · Last upstream update: 2026-12-28
+**19 sources · 1264 skills · 14,891 files · 219.4 MB** · Last upstream update: 2026-12-29
 
 | Source | Category | Skills | License | Tags | Upstream | Synced |
 | --- | --- | ---: | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ A curated collection of widely used, high-quality skill packages gathered from l
 | [Addy Osmani's Engineering Skills](skills/addyosmani) | Software Engineering | 26 | MIT | software-engineering, web-performance, testing, security, delivery | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) `702dac3` | 2026-12-28 |
 | [Emil Kowalski's Design Engineering Skills](skills/emilkowalski) | Design & Frontend | 17 | MIT | design, frontend, motion, interaction, animation | [emilkowalski/skills](https://github.com/emilkowalski/skills) `3ee2f06` | 2026-12-28 |
 | [UI/UX Pro Max](skills/nextlevelbuilder) | Design & Frontend | 7 | MIT | design, ui-ux, frontend, charts, slides | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) `336a501` | 2026-12-28 |
-| [Marketing Skills](skills/coreyhaines31) | Marketing & Growth | 53 | MIT | marketing, seo, copywriting, cro, analytics, pricing | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) `52e78c7` | 2026-12-28 |
+| [Marketing Skills](skills/coreyhaines31) | Marketing & Growth | 53 | MIT | marketing, seo, copywriting, cro, analytics, pricing | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) `47035bb` | 2026-12-29 |
 | [Hugging Face Skills](skills/huggingface) | Data & ML | 18 | Apache-2.0 | ml, datasets, training, inference, spaces, gradio | [huggingface/skills](https://github.com/huggingface/skills) `a369959` | 2026-12-28 |
 | [Obsidian Skills](skills/obsidianmd) | Knowledge Management | 7 | MIT | obsidian, markdown, knowledge-management, cli | [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) `43d0e1f` | 2026-12-28 |
 | [Humanizer](skills/blader) | Writing & Communication | 1 | MIT | writing, editing, copy-editing | [blader/humanizer](https://github.com/blader/humanizer) `772ddef` | 2026-12-28 |
@@ -34,7 +34,7 @@ A curated collection of widely used, high-quality skill packages gathered from l
 | [Cloudflare Developer Skills](skills/cloudflare) | Cloud & Platform | 25 | Apache-2.0 | cloud, cloudflare, workers, storage, email, performance | [cloudflare/skills](https://github.com/cloudflare/skills) `632f781` | 2026-12-28 |
 | [Expo Skills](skills/expo) | Mobile Development | 23 | MIT | mobile, react-native, expo, ios, android | [expo/skills](https://github.com/expo/skills) `759923e` | 2026-12-28 |
 | [Ponytail](skills/ponytail) | Software Engineering | 7 | MIT | software-engineering, code-review, refactoring, audit | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) `c018488` | 2026-12-28 |
-| [Google Skills](skills/google) | Google Cloud & Ads | 244 | Apache-2.0 | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers | [google/skills](https://github.com/google/skills) `c1e53fe` | 2026-12-28 |
+| [Google Skills](skills/google) | Google Cloud & Ads | 244 | Apache-2.0 | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers | [google/skills](https://github.com/google/skills) `ecdd166` | 2026-12-29 |
 | [Scientific Agent Skills](skills/k-dense) | Scientific Research | 177 | MIT | science, research, bioinformatics, chemistry, data-analysis, biology, ml | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) `cf1d86a` | 2026-12-28 |
 | [OpenAI Plugin Skills](skills/openai) | OpenAI Ecosystem | 567 | NOASSERTION | openai, plugins, productivity, apps, security, cloud, design, data-analysis | [openai/plugins](https://github.com/openai/plugins) `e9ae26d` | 2026-12-28 |
 | [Remotion Skills](skills/remotion-dev) | Media & Video | 14 | NOASSERTION | video, react, animation, media, programmatic-video | [remotion-dev/skills](https://github.com/remotion-dev/skills) `f5a5c35` | 2026-12-28 |

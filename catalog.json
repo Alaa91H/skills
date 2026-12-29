@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-28T14:43:45Z",
+  "updated_at": "2026-12-29T11:14:37Z",
   "source_count": 19,
   "skill_count": 1264,
-  "total_files": 14889,
-  "total_bytes": 229974322,
+  "total_files": 14891,
+  "total_bytes": 230025099,
   "sources": [
     {
       "id": "anthropics",
@@ -174,12 +174,12 @@
       ],
       "preferred": false,
       "path": "skills/coreyhaines31",
-      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
-      "synced_at": "2026-12-28T14:43:45Z",
+      "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "synced_at": "2026-12-29T11:14:37Z",
       "skill_count": 53,
-      "file_count": 714,
-      "bytes": 6602840,
-      "digest": "sha256:d21117beb0fb5940d67d607241643d347d5b317be9a137cfe39bdb7e0b57b98b"
+      "file_count": 717,
+      "bytes": 6653856,
+      "digest": "sha256:5361bd70de8b53c954b5d8c0c5cdf92c42ce7d46b031baa05f7e8fbfe02de9cc"
     },
     {
       "id": "huggingface",
@@ -372,12 +372,12 @@
       ],
       "preferred": false,
       "path": "skills/google",
-      "commit": "c1e53fe4df7a0e6750e3fddff2f27f3f80c45631",
-      "synced_at": "2026-12-28T14:43:45Z",
+      "commit": "ecdd166e795623cab30a97e4dcda8ea1bdf9c812",
+      "synced_at": "2026-12-29T11:14:37Z",
       "skill_count": 244,
-      "file_count": 2014,
-      "bytes": 17718676,
-      "digest": "sha256:d0534cfed3261eec91cb49dd312fd220055841d6ed0a7196b5702c8ba12c7f30"
+      "file_count": 2013,
+      "bytes": 17718437,
+      "digest": "sha256:b441fdd6eb7690a7cc261f2b648792c79f5d8ebb31e7ec9e52123d8924263c5f"
     },
     {
       "id": "k-dense",
@@ -2647,8 +2647,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 5,
-      "bytes": 51392,
-      "digest": "sha256:a638e28b3718782de32f534593638428e8ebccf0d55e017fff7670f8c4970098"
+      "bytes": 53765,
+      "digest": "sha256:e528a1ef2c400bed244555b4ab66cfb1bb1100839dad8322b349364d1ea65989"
     },
     {
       "id": "coreyhaines31/aso",
@@ -2686,9 +2686,9 @@
       ],
       "preferred": true,
       "duplicate_of": null,
-      "file_count": 7,
-      "bytes": 86045,
-      "digest": "sha256:2047a57843961f786a857a1374a7bad71ea6e9df617be6f82d6af9ed339443d9"
+      "file_count": 8,
+      "bytes": 91970,
+      "digest": "sha256:981df7d2c17a58d453f847447cd0c978599020be25bb0930efda861feccc9d18"
     },
     {
       "id": "coreyhaines31/churn-prevention",
@@ -2706,9 +2706,9 @@
       ],
       "preferred": true,
       "duplicate_of": null,
-      "file_count": 4,
-      "bytes": 55577,
-      "digest": "sha256:a8738f070da3e1ebc4b189f563d94604d63eb170f4e3cb97ad980faf80583c72"
+      "file_count": 5,
+      "bytes": 70672,
+      "digest": "sha256:56603ad1db7701ed6a6a7d78c48d222280a5735b0080c43fc8c3d179ad554d10"
     },
     {
       "id": "coreyhaines31/co-marketing",
@@ -2747,8 +2747,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 15,
-      "bytes": 130095,
-      "digest": "sha256:1e894cc5a45d3026af42974cbeef4789b0b688af480aa646c16ef54c75688fac"
+      "bytes": 130953,
+      "digest": "sha256:5296f0c7c4ccfb4528cda00ef41322ce085c545f7fcbd36ffdfb1cd1077bbbcf"
     },
     {
       "id": "coreyhaines31/community-marketing",
@@ -3367,8 +3367,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 14,
-      "bytes": 170995,
-      "digest": "sha256:05bc397dfb8e5c76080e3cf47d59e6414f88af857d2d17ad9829d6e7d3066ab7"
+      "bytes": 171110,
+      "digest": "sha256:4ed8cf79969f231f9efdd399e8b056f9b5ede53cf3b27294becffab9e91bcd5a"
     },
     {
       "id": "coreyhaines31/public-relations",
@@ -3427,8 +3427,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 45,
-      "bytes": 454813,
-      "digest": "sha256:a37443d02fd76f4f79feba26e892ad0b1e8d54eba4d453db401af96e974122c8"
+      "bytes": 455030,
+      "digest": "sha256:06c990c67548971ce93334d6ba3cc98ed88d873109718efd6312274b55a64e9d"
     },
     {
       "id": "coreyhaines31/revops",
@@ -3446,9 +3446,9 @@
       ],
       "preferred": true,
       "duplicate_of": null,
-      "file_count": 8,
-      "bytes": 78658,
-      "digest": "sha256:577800346112675b6d00122664753b9956d8950d82c923254b296bec8a32897f"
+      "file_count": 9,
+      "bytes": 96923,
+      "digest": "sha256:5c0a9a7db89a8a13993d93d3a79adeca7c6235c1f1285dbcc3517ac1222a2fef"
     },
     {
       "id": "coreyhaines31/sales-enablement",
@@ -3487,8 +3487,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 3,
-      "bytes": 26027,
-      "digest": "sha256:8c8d02faad913e72be93c763e23e9464c11c8d6df381aa6ed807b07859b1d608"
+      "bytes": 27494,
+      "digest": "sha256:03763eecb3fc342fa8dd1f9620c6b22834543b3ef5f295f429ad72748b8494b8"
     },
     {
       "id": "coreyhaines31/seo-audit",
@@ -6488,8 +6488,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 10,
-      "bytes": 91731,
-      "digest": "sha256:9f4d1d45a8fa3015199d9f34868fbc08e719060916514488d2b3a897e801a5f1"
+      "bytes": 93065,
+      "digest": "sha256:cc4851f7a5631c245e3c1010e01dbb70c7e3e1e464808c869e42d627bf5a7ac1"
     },
     {
       "id": "google/bigquery-observability",
@@ -7034,8 +7034,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 5,
-      "bytes": 56069,
-      "digest": "sha256:5dd5d020717c96517569ac37c9f7e0c2d41dd5836ef353db9e78f6c3415d7416"
+      "bytes": 56468,
+      "digest": "sha256:94bec7bc670322f6371f2e15160be6b97ddc690270a20164a8b3482c2cee3952"
     },
     {
       "id": "google/cloud-run-basics",
@@ -8777,8 +8777,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 5,
-      "bytes": 23527,
-      "digest": "sha256:5870b166dcca05f9d1448768d04e9edd8a41cd79e279f1df70dbde2e13300112"
+      "bytes": 23468,
+      "digest": "sha256:7e99cbeddb3669c807fc4a410994901c85ff7df4ec4da9ef00047ef819439e2a"
     },
     {
       "id": "google/google-cloud-filestore-log-troubleshooting",
@@ -9070,9 +9070,9 @@
       ],
       "preferred": true,
       "duplicate_of": null,
-      "file_count": 2,
-      "bytes": 2844,
-      "digest": "sha256:c12fbed71753cdf7ec47abf97c508ff1a678885e26eb571832f86a0cc159c8a4"
+      "file_count": 1,
+      "bytes": 834,
+      "digest": "sha256:3b4269fef727ecc4e0e27b474bc9e2da534769eed1383f5df821435dc0108756"
     },
     {
       "id": "google/google-cloud-solution-agentic-analytics-spark-knowledge-catalog",
@@ -9260,8 +9260,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 6,
-      "bytes": 114316,
-      "digest": "sha256:3807826b60058a8afad40bb8eb4ad967d8f37a738b1cc16532946eb80f160f0c"
+      "bytes": 114413,
+      "digest": "sha256:5286061e40fd6e63e6f649c5e9819ad9fc74dd750082a33eaf593f6e68f00909"
     },
     {
       "id": "google/google-cloud-solution-rag-enterprise-search-gke-sqldb",
