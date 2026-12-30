@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-29T11:14:37Z",
+  "updated_at": "2026-12-30T10:54:11Z",
   "source_count": 19,
   "skill_count": 1264,
   "total_files": 14891,
-  "total_bytes": 230025099,
+  "total_bytes": 230041542,
   "sources": [
     {
       "id": "anthropics",
@@ -98,12 +98,12 @@
       ],
       "preferred": false,
       "path": "skills/addyosmani",
-      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
-      "synced_at": "2026-12-28T14:43:45Z",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "synced_at": "2026-12-30T10:54:11Z",
       "skill_count": 26,
       "file_count": 70,
-      "bytes": 727346,
-      "digest": "sha256:5cfc5d26ac23d7620b825c52c8897fae7775afcff5c032b20d6ca1385ccc32d1"
+      "bytes": 730658,
+      "digest": "sha256:394c2f1a93d381e44e048afbee327e4a9eaaa8e12ee48c4db39d9fb1ef32fbf0"
     },
     {
       "id": "emilkowalski",
@@ -372,12 +372,12 @@
       ],
       "preferred": false,
       "path": "skills/google",
-      "commit": "ecdd166e795623cab30a97e4dcda8ea1bdf9c812",
-      "synced_at": "2026-12-29T11:14:37Z",
+      "commit": "aa26401c87c91299c5482fe141509b6f802979a5",
+      "synced_at": "2026-12-30T10:54:11Z",
       "skill_count": 244,
       "file_count": 2013,
-      "bytes": 17718437,
-      "digest": "sha256:b441fdd6eb7690a7cc261f2b648792c79f5d8ebb31e7ec9e52123d8924263c5f"
+      "bytes": 17731568,
+      "digest": "sha256:d19c462c4fb3117ceb0ca6d1e96584cc18892127b701a8f4ca0bf38793327ed3"
     },
     {
       "id": "k-dense",
@@ -1616,8 +1616,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 3,
-      "bytes": 21563,
-      "digest": "sha256:24284fe140e548e5528ac3c32c732fda31af1c10eb8fae843bd7a510e8ed7cdc"
+      "bytes": 21890,
+      "digest": "sha256:cf0a3521056627102c88a7e807d3ed0add007fcea72c2a909b86530221c79dbb"
     },
     {
       "id": "addyosmani/api-and-interface-design",
@@ -1673,8 +1673,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 1,
-      "bytes": 11907,
-      "digest": "sha256:15dc6682050fd017af6fb9df9d2a5b9179a51716f2679b5a361b336f6fd8f671"
+      "bytes": 12266,
+      "digest": "sha256:e899446527a65e83f5bb381e8c3c0ea3619b562cad930a8e22ec7126aef2dd2c"
     },
     {
       "id": "addyosmani/code-review-and-quality",
@@ -1692,8 +1692,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 4,
-      "bytes": 55090,
-      "digest": "sha256:26fa565afc16d9da6e4d6dedaf8df13e70fd48a2215993eb546d5cf6e9355764"
+      "bytes": 55164,
+      "digest": "sha256:0359ba97bfa7e0b34df6fda57ee0d93578f011d93bed7f8b462ca221bb469990"
     },
     {
       "id": "addyosmani/code-simplification",
@@ -1711,8 +1711,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 1,
-      "bytes": 13719,
-      "digest": "sha256:a8e0cf0cf683e32f8817b71c826a4d81e7d50f566e5bdede053ce951fe2bb206"
+      "bytes": 13811,
+      "digest": "sha256:36c7d2b31d796962bbe7c815ad7dca401f3d1119a38f4ac9b888ff7fde7d3374"
     },
     {
       "id": "addyosmani/constraint-driven-development",
@@ -1730,8 +1730,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 3,
-      "bytes": 35826,
-      "digest": "sha256:57b1e6c83c7e1b84e44c08d0b401610c6d11dd66c2bf5349c5e86fa3a134a295"
+      "bytes": 36925,
+      "digest": "sha256:602788c231df1fb7c312b3ee97154eb18fa414143c054bff91825243cfbc3a4a"
     },
     {
       "id": "addyosmani/context-engineering",
@@ -1768,8 +1768,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 2,
-      "bytes": 16129,
-      "digest": "sha256:843e3ec7a6eb09928f224b9994f4fa02fa4e76fd142f2f74ef9a67c3bc7c0197"
+      "bytes": 16578,
+      "digest": "sha256:38810b29ce98eef8195d31262eee4889de7b99a4f789b91c73064f1d20babf32"
     },
     {
       "id": "addyosmani/deprecation-and-migration",
@@ -1844,8 +1844,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 2,
-      "bytes": 18375,
-      "digest": "sha256:c2c8ac9375308ae611a0f2582a2ed553529aa51d84ee4221d93b016abb609d4a"
+      "bytes": 18469,
+      "digest": "sha256:cdb201c7c479920eb05162d6def23d818713c6f7d7de949698a742efe41010f6"
     },
     {
       "id": "addyosmani/git-workflow-and-versioning",
@@ -1958,8 +1958,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 3,
-      "bytes": 40436,
-      "digest": "sha256:21445f3b7130006d35fcc948804540e6c03ff7351859416257751aa5709722a1"
+      "bytes": 40510,
+      "digest": "sha256:5b429e365e30958004c49a577b8e28cc1627d3e32164dbf0f21d5d0253665a5c"
     },
     {
       "id": "addyosmani/planning-and-task-breakdown",
@@ -1996,8 +1996,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 3,
-      "bytes": 48290,
-      "digest": "sha256:0541be6117cdb078cef1068f8bfce45005df3165daa99ed188a348222b877415"
+      "bytes": 48818,
+      "digest": "sha256:d23b5dda4dca90229ad69afbf7285fb1ccdde2605209730f7b26a87a864f8f30"
     },
     {
       "id": "addyosmani/shipping-and-launch",
@@ -2015,8 +2015,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 5,
-      "bytes": 49604,
-      "digest": "sha256:cf91bd3d8cc5a06317e6510c648bbd9cc6e5331bd33997d3328f9c100773c574"
+      "bytes": 49678,
+      "digest": "sha256:4eb827da4c62175ec302e18fc2000fc78a3ffa919f99ef2e604c808d50b971ac"
     },
     {
       "id": "addyosmani/source-driven-development",
@@ -2072,8 +2072,8 @@
       "preferred": false,
       "duplicate_of": "obra/test-driven-development",
       "file_count": 2,
-      "bytes": 24942,
-      "digest": "sha256:276b09335a61b4560adf88e1ec6a1fca0a6deaee41c0242d9fde702e5478451b"
+      "bytes": 25010,
+      "digest": "sha256:97e460bd6c1b047f0f0d8ef8ed049dd4dcf693ae33b97a6f4f1f1ec2a94ddb93"
     },
     {
       "id": "addyosmani/using-agent-skills",
@@ -6929,8 +6929,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 5,
-      "bytes": 113420,
-      "digest": "sha256:53644204858dd09cf4c1c4b48b9b79c9fef476f64159106334e2ba782443bf7d"
+      "bytes": 126551,
+      "digest": "sha256:06b6db5677085904d28dba294a9a07ad5ef9102f45a4d2414ae3b11a6582ef41"
     },
     {
       "id": "google/cloud-operator",
