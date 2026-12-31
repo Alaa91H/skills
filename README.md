@@ -16,7 +16,7 @@ A curated collection of widely used, high-quality skill packages gathered from l
 ## Collection
 
 <!-- catalog:start -->
-**19 sources · 1264 skills · 14,891 files · 219.4 MB** · Last upstream update: 2026-12-30
+**19 sources · 1265 skills · 14,899 files · 219.5 MB** · Last upstream update: 2026-12-31
 
 | Source | Category | Skills | License | Tags | Upstream | Synced |
 | --- | --- | ---: | --- | --- | --- | --- |
@@ -27,17 +27,17 @@ A curated collection of widely used, high-quality skill packages gathered from l
 | [Emil Kowalski's Design Engineering Skills](skills/emilkowalski) | Design & Frontend | 17 | MIT | design, frontend, motion, interaction, animation | [emilkowalski/skills](https://github.com/emilkowalski/skills) `3ee2f06` | 2026-12-28 |
 | [UI/UX Pro Max](skills/nextlevelbuilder) | Design & Frontend | 7 | MIT | design, ui-ux, frontend, charts, slides | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) `336a501` | 2026-12-28 |
 | [Marketing Skills](skills/coreyhaines31) | Marketing & Growth | 53 | MIT | marketing, seo, copywriting, cro, analytics, pricing | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) `47035bb` | 2026-12-29 |
-| [Hugging Face Skills](skills/huggingface) | Data & ML | 18 | Apache-2.0 | ml, datasets, training, inference, spaces, gradio | [huggingface/skills](https://github.com/huggingface/skills) `a369959` | 2026-12-28 |
+| [Hugging Face Skills](skills/huggingface) | Data & ML | 18 | Apache-2.0 | ml, datasets, training, inference, spaces, gradio | [huggingface/skills](https://github.com/huggingface/skills) `a59341a` | 2026-12-31 |
 | [Obsidian Skills](skills/obsidianmd) | Knowledge Management | 7 | MIT | obsidian, markdown, knowledge-management, cli | [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) `43d0e1f` | 2026-12-28 |
-| [Humanizer](skills/blader) | Writing & Communication | 1 | MIT | writing, editing, copy-editing | [blader/humanizer](https://github.com/blader/humanizer) `772ddef` | 2026-12-28 |
+| [Humanizer](skills/blader) | Writing & Communication | 1 | MIT | writing, editing, copy-editing | [blader/humanizer](https://github.com/blader/humanizer) `4440bf2` | 2026-12-31 |
 | [Cloudflare Security Audit](skills/cloudflare-security) | Security | 1 | MIT | security, audit, vulnerability | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) `ff8913c` | 2026-12-28 |
 | [Cloudflare Developer Skills](skills/cloudflare) | Cloud & Platform | 25 | Apache-2.0 | cloud, cloudflare, workers, storage, email, performance | [cloudflare/skills](https://github.com/cloudflare/skills) `632f781` | 2026-12-28 |
 | [Expo Skills](skills/expo) | Mobile Development | 23 | MIT | mobile, react-native, expo, ios, android | [expo/skills](https://github.com/expo/skills) `759923e` | 2026-12-28 |
 | [Ponytail](skills/ponytail) | Software Engineering | 7 | MIT | software-engineering, code-review, refactoring, audit | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) `c018488` | 2026-12-28 |
-| [Google Skills](skills/google) | Google Cloud & Ads | 244 | Apache-2.0 | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers | [google/skills](https://github.com/google/skills) `aa26401` | 2026-12-30 |
+| [Google Skills](skills/google) | Google Cloud & Ads | 245 | Apache-2.0 | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers | [google/skills](https://github.com/google/skills) `6b178b3` | 2026-12-31 |
 | [Scientific Agent Skills](skills/k-dense) | Scientific Research | 177 | MIT | science, research, bioinformatics, chemistry, data-analysis, biology, ml | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) `cf1d86a` | 2026-12-28 |
 | [OpenAI Plugin Skills](skills/openai) | OpenAI Ecosystem | 567 | NOASSERTION | openai, plugins, productivity, apps, security, cloud, design, data-analysis | [openai/plugins](https://github.com/openai/plugins) `e9ae26d` | 2026-12-28 |
-| [Remotion Skills](skills/remotion-dev) | Media & Video | 14 | NOASSERTION | video, react, animation, media, programmatic-video | [remotion-dev/skills](https://github.com/remotion-dev/skills) `f5a5c35` | 2026-12-28 |
+| [Remotion Skills](skills/remotion-dev) | Media & Video | 14 | NOASSERTION | video, react, animation, media, programmatic-video | [remotion-dev/skills](https://github.com/remotion-dev/skills) `82b4a2d` | 2026-12-31 |
 | [Taste Skill](skills/leonxlnx) | Design & Frontend | 17 | MIT | design, taste, frontend, illustration, image-generation, copywriting | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) `033b4aa` | 2026-12-28 |
 
 ### Coverage by category
@@ -48,7 +48,7 @@ A curated collection of widely used, high-quality skill packages gathered from l
 | Data & ML | 1 | 18 | Under-covered |
 | Design & Frontend | 3 | 41 | Covered |
 | Documents & Design | 1 | 18 | Under-covered |
-| Google Cloud & Ads | 1 | 244 | Under-covered |
+| Google Cloud & Ads | 1 | 245 | Under-covered |
 | Knowledge Management | 1 | 7 | Under-covered |
 | Marketing & Growth | 1 | 53 | Under-covered |
 | Media & Video | 1 | 14 | Under-covered |
@@ -417,7 +417,7 @@ A curated collection of widely used, high-quality skill packages gathered from l
 </details>
 
 <details>
-<summary><strong>Google Skills</strong> — 244 skills · Google skills for Google Cloud, Google Ads, Analytics, and developer workflows.</summary>
+<summary><strong>Google Skills</strong> — 245 skills · Google skills for Google Cloud, Google Ads, Analytics, and developer workflows.</summary>
 
 | Skill | Folder | Tags | Notes |
 | --- | --- | --- | --- |
@@ -453,6 +453,7 @@ A curated collection of widely used, high-quality skill packages gathered from l
 | [agent-platform-model-registry](skills/google/cloud/agent-platform-model-registry/SKILL.md) | `skills/google/cloud/agent-platform-model-registry` | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers |  |
 | [agent-platform-prompt-management](skills/google/cloud/agent-platform-prompt-management/SKILL.md) | `skills/google/cloud/agent-platform-prompt-management` | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers |  |
 | [agent-platform-rag-engine-management](skills/google/cloud/agent-platform-rag-engine-management/SKILL.md) | `skills/google/cloud/agent-platform-rag-engine-management` | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers |  |
+| [agent-platform-semantic-governance](skills/google/cloud/agent-platform-semantic-governance/SKILL.md) | `skills/google/cloud/agent-platform-semantic-governance` | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers |  |
 | [agent-platform-skill-registry](skills/google/cloud/agent-platform-skill-registry/SKILL.md) | `skills/google/cloud/agent-platform-skill-registry` | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers |  |
 | [agent-platform-troubleshooting](skills/google/cloud/agent-platform-troubleshooting/SKILL.md) | `skills/google/cloud/agent-platform-troubleshooting` | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers |  |
 | [agent-platform-tuning](skills/google/cloud/agent-platform-tuning/SKILL.md) | `skills/google/cloud/agent-platform-tuning` | google-cloud, google-ads, google-analytics, cloud, advertising, analytics, developers |  |

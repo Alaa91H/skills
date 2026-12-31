@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-30T10:54:11Z",
+  "updated_at": "2026-12-31T11:11:30Z",
   "source_count": 19,
-  "skill_count": 1264,
-  "total_files": 14891,
-  "total_bytes": 230041542,
+  "skill_count": 1265,
+  "total_files": 14899,
+  "total_bytes": 230136200,
   "sources": [
     {
       "id": "anthropics",
@@ -200,12 +200,12 @@
       ],
       "preferred": false,
       "path": "skills/huggingface",
-      "commit": "a36995947892afcd42e27f168c9d9962f54ff273",
-      "synced_at": "2026-12-28T14:43:45Z",
+      "commit": "a59341a672191f53d63157755606af3c3c3b2194",
+      "synced_at": "2026-12-31T11:11:30Z",
       "skill_count": 18,
       "file_count": 107,
       "bytes": 1058113,
-      "digest": "sha256:9043e36babf88261394d1f6bf629dd0ad6f3edac1f6b282fe4d698c877bcd967"
+      "digest": "sha256:4a8f3e613dc6520fa3bc01c46b5289a814af194f768192526ad8b665c0041c64"
     },
     {
       "id": "obsidianmd",
@@ -247,12 +247,12 @@
       ],
       "preferred": false,
       "path": "skills/blader",
-      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
-      "synced_at": "2026-12-28T14:43:45Z",
+      "commit": "4440bf266fc1958ed52729e830c0c9139f6dbfc3",
+      "synced_at": "2026-12-31T11:11:30Z",
       "skill_count": 1,
       "file_count": 2,
-      "bytes": 22777,
-      "digest": "sha256:41cd784c5c97a0fc8f5b4049b8faa38834106e23332e3ce38a8c4663615e5e5e"
+      "bytes": 22790,
+      "digest": "sha256:9acc6dd2f4f40bb8103aa557e23e69f4321a1459f15fbe5d7ee356a92361d3d3"
     },
     {
       "id": "cloudflare-security",
@@ -372,12 +372,12 @@
       ],
       "preferred": false,
       "path": "skills/google",
-      "commit": "aa26401c87c91299c5482fe141509b6f802979a5",
-      "synced_at": "2026-12-30T10:54:11Z",
-      "skill_count": 244,
-      "file_count": 2013,
-      "bytes": 17731568,
-      "digest": "sha256:d19c462c4fb3117ceb0ca6d1e96584cc18892127b701a8f4ca0bf38793327ed3"
+      "commit": "6b178b3d204f26def0ba36df99090e288b3ed469",
+      "synced_at": "2026-12-31T11:11:30Z",
+      "skill_count": 245,
+      "file_count": 2021,
+      "bytes": 17820325,
+      "digest": "sha256:f5b9f4fe54604ee70617fb4251d17a91f4659528303c7336e327332b2fe07ffe"
     },
     {
       "id": "k-dense",
@@ -452,12 +452,12 @@
       ],
       "preferred": true,
       "path": "skills/remotion-dev",
-      "commit": "f5a5c35113cc558a1cadb5c2c1201adbdba368e3",
-      "synced_at": "2026-12-28T14:43:45Z",
+      "commit": "82b4a2d87e24bab5384976b91a8aa2ed3da4162a",
+      "synced_at": "2026-12-31T11:11:30Z",
       "skill_count": 14,
       "file_count": 257,
-      "bytes": 898201,
-      "digest": "sha256:3ab1eb1ae6a51befea83f4a228881812f4b4c41fb8d0ed550923681b5e7ace33"
+      "bytes": 904089,
+      "digest": "sha256:df98a8fc2645d81cb456a33bd6811f78b1985113fb62773d472eabe337a574de"
     },
     {
       "id": "leonxlnx",
@@ -3628,7 +3628,7 @@
       "duplicate_of": null,
       "file_count": 1,
       "bytes": 9463,
-      "digest": "sha256:244dbe99c162181067ab96e8c055a81f6a7d7c1f045a58d4b5d4de588260be57"
+      "digest": "sha256:98246e459d3464071fbc1503cc36233d51a16f09242891e8c1ef1717c3805c35"
     },
     {
       "id": "huggingface/hf-cloud-aws-context-discovery",
@@ -4110,8 +4110,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 1,
-      "bytes": 21711,
-      "digest": "sha256:6892975006304fa6ef8480edebfa6b0720a0c5071257dedce2ba3a6d92fb7688"
+      "bytes": 21724,
+      "digest": "sha256:749c5f85c68be5c06acb5123630c08985c59ea17e50e09148e8945d6122b21e5"
     },
     {
       "id": "cloudflare-security/security-audit",
@@ -5883,6 +5883,27 @@
       "digest": "sha256:b7c0d3d249e3436072484ea40ce95e962cad67c415ecad387bf9f220a5ca5c83"
     },
     {
+      "id": "google/agent-platform-semantic-governance",
+      "name": "agent-platform-semantic-governance",
+      "source": "google",
+      "path": "skills/google/cloud/agent-platform-semantic-governance",
+      "description": "Provisions, inspects, and manages Semantic Governance (SGP) on Agent Gateway in Gemini Enterprise Agent Platform through the agents-cli sgp extension: the policy engine and its networking, natural-language governance policies, MCP server registration, dry-run enforcement, policy verdicts, and usage metrics. Use when a user asks to set up or tear down Semantic Governance, to check whether it is configured correctly or which agents it governs, to write, review, update, or delete a governance policy, to turn dry run on or off, to find out why a tool call was blocked or allowed, to count Semantic Governance requests, denials, tokens, or latency, or to create or remove its metrics dashboard. Don't use for building, deploying, or evaluating agents (use google-agents-cli-onboarding), for Agent Gateway security with Model Armor or Identity-Aware Proxy (use google-cloud-solution-multi-agent-security), or for Agent Gateway 403 egress errors caused by IAM policies (use agent-platform-troubleshooting).",
+      "tags": [
+        "google-cloud",
+        "google-ads",
+        "google-analytics",
+        "cloud",
+        "advertising",
+        "analytics",
+        "developers"
+      ],
+      "preferred": true,
+      "duplicate_of": null,
+      "file_count": 8,
+      "bytes": 87681,
+      "digest": "sha256:a60968aad9c2f62e2c7a1f6873debeb63155acacb363a396d123a2d08c5cd0c1"
+    },
+    {
       "id": "google/agent-platform-skill-registry",
       "name": "agent-platform-skill-registry",
       "source": "google",
@@ -6929,8 +6950,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 5,
-      "bytes": 126551,
-      "digest": "sha256:06b6db5677085904d28dba294a9a07ad5ef9102f45a4d2414ae3b11a6582ef41"
+      "bytes": 127092,
+      "digest": "sha256:d0f505dd8ce155e64b32b61c15040c4606447b9d5a31c90059bb8129557dd1e4"
     },
     {
       "id": "google/cloud-operator",
@@ -8861,8 +8882,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 20,
-      "bytes": 417276,
-      "digest": "sha256:669129441dc0469384a766be4badb324351b0ca976ad336cc1229833b07f2341"
+      "bytes": 417811,
+      "digest": "sha256:0485ccaf6f7a5f63a9fc4c6b865b1ac4f7ffc9864daba10aff4d90a14b753810"
     },
     {
       "id": "google/google-cloud-recipe-auth",
@@ -27141,8 +27162,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 130,
-      "bytes": 452435,
-      "digest": "sha256:1af85d75a56dd813a46ac910651602011b55600be210b7f345da89c4180bb137"
+      "bytes": 455379,
+      "digest": "sha256:91e71547b818dd1073623b19705ecc01be481f5e74d3c87420ca982dee2596a0"
     },
     {
       "id": "remotion-dev/remotion-captions",
@@ -27161,7 +27182,7 @@
       "duplicate_of": null,
       "file_count": 6,
       "bytes": 16270,
-      "digest": "sha256:3ac3a9f499b1a510d8d861299160070a73af357c447c986ff2e3dd0ce196de4e"
+      "digest": "sha256:5734cbd2026bf1c77db0dd2f1d720235271a3f2a78bc1e93e0dbf4f84aa6c160"
     },
     {
       "id": "remotion-dev/remotion-create",
@@ -27180,7 +27201,7 @@
       "duplicate_of": null,
       "file_count": 5,
       "bytes": 5569,
-      "digest": "sha256:b51f99d87a1d2e16c8e33d5d1b08fb99c49e5a5e2ecba509d174abfea72476f4"
+      "digest": "sha256:e1d999c67524cf417bcdb23a268fb6737051e9322bc05145cf170936e8e7b715"
     },
     {
       "id": "remotion-dev/remotion-docs",
@@ -27199,7 +27220,7 @@
       "duplicate_of": null,
       "file_count": 3,
       "bytes": 3109,
-      "digest": "sha256:8a5c4a3616f29d5a105775c1e717d5d4a78229dfaf69e8162962c30a5563cec7"
+      "digest": "sha256:7f87056d758641f50ff8365473f7ee9f0aed2e7396f26ca11cda846b14df4a24"
     },
     {
       "id": "remotion-dev/remotion-elements",
@@ -27218,7 +27239,7 @@
       "duplicate_of": null,
       "file_count": 3,
       "bytes": 6711,
-      "digest": "sha256:583d4491d29fe9651955cbcb8b23806955fce53bb114426611c09ba6c55bea90"
+      "digest": "sha256:5285ca2ddd75c8385f32027a14aed8aeb649afb0768c9941b384a18ff8193b04"
     },
     {
       "id": "remotion-dev/remotion-interactivity",
@@ -27237,7 +27258,7 @@
       "duplicate_of": null,
       "file_count": 5,
       "bytes": 24687,
-      "digest": "sha256:3cebe981bbae553829f408884612d41223a9ddec3397d76ab919e70758249df4"
+      "digest": "sha256:32977bd73be038529cddb1c0118d742c7abfb8057f97873c26cf5091b504059d"
     },
     {
       "id": "remotion-dev/remotion-license",
@@ -27256,7 +27277,7 @@
       "duplicate_of": null,
       "file_count": 3,
       "bytes": 7348,
-      "digest": "sha256:97fc9de9f186024fe488c191be3b6f35526b717570eaf8602c3d73ac2cf9f867"
+      "digest": "sha256:085526daa6b957339e5e4db460ae68e3bfd537e06daf29fa1d80faebdbb1c034"
     },
     {
       "id": "remotion-dev/remotion-maps",
@@ -27274,8 +27295,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 21,
-      "bytes": 99345,
-      "digest": "sha256:4b3599da64d790c5a366a0f52ad850b8a307719b943723f0c47e127241fbd1aa"
+      "bytes": 100817,
+      "digest": "sha256:064eb1fb04d2fd400a722556f8e18c889ca5801f2fcb66c2b3949c7223994d2f"
     },
     {
       "id": "remotion-dev/remotion-markup",
@@ -27293,8 +27314,8 @@
       "preferred": true,
       "duplicate_of": null,
       "file_count": 57,
-      "bytes": 230892,
-      "digest": "sha256:9443e2c472adcec582a277f587b177432cff1be4c70c06cca00ee2f59143ba10"
+      "bytes": 232364,
+      "digest": "sha256:357f694f7115542249721fdf487f3ba78d44f68106e2eb3c023eda9822ba258b"
     },
     {
       "id": "remotion-dev/remotion-multimedia",
@@ -27313,7 +27334,7 @@
       "duplicate_of": null,
       "file_count": 6,
       "bytes": 7014,
-      "digest": "sha256:ae54d00efce6bda77218ec6c1c1e2c5b984d6290fd1da375107c5f9734754239"
+      "digest": "sha256:f239bf5837a84eafe9b8fcdaf1e363aaacf12cfec69bc8b1868a8dd1ba8bb522"
     },
     {
       "id": "remotion-dev/remotion-render",
@@ -27332,7 +27353,7 @@
       "duplicate_of": null,
       "file_count": 5,
       "bytes": 27938,
-      "digest": "sha256:37f7c061a0341de75833106df5f1f0b754ada2cb1da1f94d75680052ce076620"
+      "digest": "sha256:1b5bb021086f6612c9e298954bf24b1f68f5d6843a7e46956fe81e5a3319bfbf"
     },
     {
       "id": "remotion-dev/remotion-saas",
@@ -27351,7 +27372,7 @@
       "duplicate_of": null,
       "file_count": 6,
       "bytes": 8717,
-      "digest": "sha256:c05ef1137aeea8f871862d50b73a790448fee424c1b48caefe278536abe3e112"
+      "digest": "sha256:445cc168517e85b0e832c9033012bd34cfcca671b753ea7d76b50f8940bd7b96"
     },
     {
       "id": "remotion-dev/remotion-studio",
@@ -27370,7 +27391,7 @@
       "duplicate_of": null,
       "file_count": 4,
       "bytes": 4708,
-      "digest": "sha256:c110a542b217c159325965c30d067968b5bf1d96a97c5c2d3bc94985303496bc"
+      "digest": "sha256:e469f4d5ac371e5d89fd5b4903c705e4b6b43cd464bb395c72cfd9f9a7a38a37"
     },
     {
       "id": "remotion-dev/remotion-upgrade",
@@ -27389,7 +27410,7 @@
       "duplicate_of": null,
       "file_count": 3,
       "bytes": 3458,
-      "digest": "sha256:5d3c236b86e6c23dda8f46c85fbf4ada4b198fcacd4fba2ec72738246daf2529"
+      "digest": "sha256:bc903e3ceb627723b010f1d95ffbb1f3abc65b13dd2f3280763199913caf43d6"
     },
     {
       "id": "leonxlnx/taste-copywriting",
