@@ -1603,3 +1603,11 @@ Release archives are reproducible: identical inputs and the same tag timestamp p
 - `openai/plugins` and `remotion-dev/skills` publish no license file upstream and are recorded as `NOASSERTION`. Their copyright remains with the upstream authors, no license is granted by this repository, and they are removed from the collection on request.
 - The Anthropic skills ship with their own per-skill `LICENSE.txt` (Apache-2.0) and upstream `THIRD_PARTY_NOTICES.md`.
 - Skill content is vendored for redistribution only: text line endings are normalized to LF and folders are reorganized as documented, but the skill content itself is not edited by this repository.
+
+---
+
+## Support
+
+If this project helps you, you can support its development on Ko-fi. Thank you!
+
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/alaa91h)
