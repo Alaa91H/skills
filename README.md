@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/Alaa91H/skills?sort=semver)](https://github.com/Alaa91H/skills/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A curated collection of widely used, high-quality skill packages gathered from leading open-source repositories. Every skill is vendored close to its upstream source, keeps its original license and attribution, and is refreshed by an automated daily sync.
+A curated collection of widely used, high-quality skill packages gathered from leading open-source repositories. Every skill is vendored close to its upstream source, keeps its original license and attribution, and is refreshed by an automated daily sync. The collection also includes a first-party **My Skills** section: original skills authored by the repository owner in [`my-skills/`](my-skills/README.md), synced into `skills/alaa91h/` like any other source.
 
 - **Daily sync workflow:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs every day at **03:17 UTC** and can also be started on demand from [Actions → CI](https://github.com/Alaa91H/skills/actions/workflows/ci.yml). A failed sync opens or updates a `sync-failure` issue with the run link.
 - **Search UI:** a static, self-contained catalog browser is generated at [`site/index.html`](site/index.html) and published at [Alaa91H.github.io/skills](https://Alaa91H.github.io/skills/). It filters by free text, category, source, and tag, and can hide duplicate copies.
@@ -16,10 +16,11 @@ A curated collection of widely used, high-quality skill packages gathered from l
 ## Collection
 
 <!-- catalog:start -->
-**19 sources · 1265 skills · 14,899 files · 219.5 MB** · Last upstream update: 2026-12-31
+**20 sources · 1266 skills · 14,902 files · 219.6 MB** · Last upstream update: 2027-01-02
 
 | Source | Category | Skills | License | Tags | Upstream | Synced |
 | --- | --- | ---: | --- | --- | --- | --- |
+| [Alaa's Skills](skills/alaa91h) | My Skills | 1 | MIT | my-skills, geis, engineering, research, arabic | [Alaa91H/skills](https://github.com/Alaa91H/skills) `4a40856` | 2027-01-02 |
 | [Anthropic Skills](skills/anthropics) | Documents & Design | 18 | Apache-2.0 | documents, design, slides, spreadsheets, pdf | [anthropics/skills](https://github.com/anthropics/skills) `719bc4d` | 2026-12-28 |
 | [Superpowers](skills/obra) | Software Engineering | 15 | MIT | software-engineering, planning, debugging, testing, code-review | [obra/superpowers](https://github.com/obra/superpowers) `522986d` | 2026-12-28 |
 | [Matt Pocock's Skills](skills/mattpocock) | Software Engineering | 27 | MIT | software-engineering, productivity, planning, typescript | [mattpocock/skills](https://github.com/mattpocock/skills) `a4351dd` | 2026-12-28 |
@@ -53,11 +54,21 @@ A curated collection of widely used, high-quality skill packages gathered from l
 | Marketing & Growth | 1 | 53 | Under-covered |
 | Media & Video | 1 | 14 | Under-covered |
 | Mobile Development | 1 | 23 | Under-covered |
+| My Skills | 1 | 1 | Under-covered |
 | OpenAI Ecosystem | 1 | 567 | Under-covered |
 | Scientific Research | 1 | 177 | Under-covered |
 | Security | 1 | 1 | Under-covered |
 | Software Engineering | 4 | 75 | Covered |
 | Writing & Communication | 1 | 1 | Under-covered |
+
+<details>
+<summary><strong>Alaa's Skills</strong> — 1 skills · Original skills authored by the repository owner in my-skills/, starting with GEIS v4, an engineering and research operating system.</summary>
+
+| Skill | Folder | Tags | Notes |
+| --- | --- | --- | --- |
+| [global-engineering-intelligence-system](skills/alaa91h/global-engineering-intelligence-system/SKILL.md) | `skills/alaa91h/global-engineering-intelligence-system` | my-skills, geis, engineering, research, arabic |  |
+
+</details>
 
 <details>
 <summary><strong>Anthropic Skills</strong> — 18 skills · Official skills for document processing, visual design, and technical authoring.</summary>

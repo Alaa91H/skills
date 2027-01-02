@@ -1,11 +1,36 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-31T11:11:30Z",
-  "source_count": 19,
-  "skill_count": 1265,
-  "total_files": 14899,
-  "total_bytes": 230136200,
+  "updated_at": "2027-01-02T04:38:03Z",
+  "source_count": 20,
+  "skill_count": 1266,
+  "total_files": 14902,
+  "total_bytes": 230232017,
   "sources": [
+    {
+      "id": "alaa91h",
+      "name": "Alaa's Skills",
+      "repo": "Alaa91H/skills",
+      "url": "https://github.com/Alaa91H/skills",
+      "ref": "main",
+      "category": "My Skills",
+      "license": "MIT",
+      "summary": "Original skills authored by the repository owner in my-skills/, starting with GEIS v4, an engineering and research operating system.",
+      "tags": [
+        "my-skills",
+        "geis",
+        "engineering",
+        "research",
+        "arabic"
+      ],
+      "preferred": true,
+      "path": "skills/alaa91h",
+      "commit": "4a408564e577a18d3c4d8155a9dd2f674361ea9b",
+      "synced_at": "2027-01-02T04:38:03Z",
+      "skill_count": 1,
+      "file_count": 3,
+      "bytes": 95817,
+      "digest": "sha256:9c7da9ccc8fb4220c5a245c530ac9d1479a16bcbc0e264fff0a6cc009571b5ea"
+    },
     {
       "id": "anthropics",
       "name": "Anthropic Skills",
@@ -487,6 +512,25 @@
     }
   ],
   "skills": [
+    {
+      "id": "alaa91h/global-engineering-intelligence-system",
+      "name": "global-engineering-intelligence-system",
+      "source": "alaa91h",
+      "path": "skills/alaa91h/global-engineering-intelligence-system",
+      "description": "منظومة GEIS v4 (Global Engineering Intelligence System) للهندسة والبحث وإدارة المشاريع: تصنيف كل مهمة T0-T3، مدير مسؤول، مراجعة مستقلة، بروتوكول مكافحة الهلوسة ووسم الادعاءات، بوابات جودة وبطاقة أداء. Use for engineering, programming, research, system design and technical decision-making tasks; read only the needed section of reference.md beside this file.",
+      "tags": [
+        "my-skills",
+        "geis",
+        "engineering",
+        "research",
+        "arabic"
+      ],
+      "preferred": true,
+      "duplicate_of": null,
+      "file_count": 2,
+      "bytes": 94756,
+      "digest": "sha256:8fb11fff645b058d9b4c7e084e03a18ffca2c9e7a0c2786a2d220b9c7ddfd128"
+    },
     {
       "id": "anthropics/academy-guide",
       "name": "academy-guide",

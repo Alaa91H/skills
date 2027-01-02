@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- First-party "My Skills" section: original skills authored by the repository owner live in `my-skills/` and are synced into the collection as the `alaa91h` source (the repository itself is that source's upstream), starting with the Global Engineering Intelligence System v4 (GEIS) skill.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

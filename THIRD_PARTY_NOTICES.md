@@ -2,12 +2,15 @@
 
 This repository combines original tooling and documentation with skill packages vendored from other open-source repositories. The original work in this repository (sync tooling, release tooling, documentation, catalog structure, and repository configuration) is licensed under the MIT License in [`LICENSE`](LICENSE). Vendored skill content is **not** relicensed: it remains under the license declared by its upstream repository, and the corresponding license text is retained inside each source folder.
 
+The `alaa91h` source is not third-party content: it is original work by the repository owner, authored in [`my-skills/`](my-skills/README.md) in this repository (<https://github.com/Alaa91H/skills>) and licensed under the MIT License in [`LICENSE`](LICENSE). It is listed in the inventory below only because the sync tool treats this repository as that source's upstream.
+
 Two sources, `openai/plugins` and `remotion-dev/skills`, publish no license file at the repository root or in the vendored skill folders. Their content is included with license `NOASSERTION`: copyright in that content remains with the upstream authors, this repository grants no license to it, and the content will be removed from the collection on request.
 
 ## Source inventory
 
 | Source | Upstream repository | License | Copyright | Vendored in |
 | --- | --- | --- | --- | --- |
+| Alaa's Skills | <https://github.com/Alaa91H/skills> | MIT | Copyright (c) 2026 Alaa | `skills/alaa91h/` |
 | Anthropic Skills | <https://github.com/anthropics/skills> | Apache-2.0 (per skill) | Anthropic | `skills/anthropics/` |
 | Superpowers | <https://github.com/obra/superpowers> | MIT | Copyright (c) 2025 Jesse Vincent | `skills/obra/` |
 | Matt Pocock's Skills | <https://github.com/mattpocock/skills> | MIT | Copyright (c) 2026 Matt Pocock | `skills/mattpocock/` |

@@ -7,6 +7,7 @@ This document describes how the collection is organised, how upstream content fl
 | Path | Role |
 | --- | --- |
 | `sources.json` | Hand-maintained manifest: which repositories are curated, their tags and layout options, where their skills live upstream, and how they are mounted. |
+| `my-skills/<skill>/...` | First-party skills authored by the repository owner. Hand-edited here; synced into `skills/alaa91h/` by the self-source mechanism below. |
 | `skills/<source>/...` | Vendored skill packages copied from upstream by the sync tool. Never edited by hand. |
 | `catalog.json` | Generated index: sources, skills, tags, duplicate preference, sizes, SHA-256 digests, upstream commits, sync timestamps. |
 | `audit.json` | Generated informational scan of bundled script files for common risky patterns. |
@@ -20,6 +21,10 @@ This document describes how the collection is organised, how upstream content fl
 | `docs/` | Architecture, decisions, roadmap, and project status. |
 
 Maintainer-local notes are kept out of version control through `.git/info/exclude`; they are not part of the repository and are excluded from release archives by the explicit allowlist in `scripts/release.py`.
+
+## First-party skills (`my-skills/`)
+
+Skills authored by the repository owner live in `my-skills/`, one folder per skill, and enter the collection through an ordinary manifest entry: the `alaa91h` source names this repository itself (`Alaa91H/skills`) as its upstream and mounts `my-skills` with mode `children`, plus the root `LICENSE` as a file mount. No sync-tool special case is involved — the daily sync fetches this repository's `main`, copies each `my-skills/<skill>/` folder to `skills/alaa91h/<skill>/`, and catalogues, audits, and publishes it exactly like a third-party source, except that it is marked `preferred` and its content is original MIT-licensed work rather than vendored third-party content. Two consequences follow: a new or changed first-party skill must be committed and pushed before a sync can pick it up, and `skills/alaa91h/` must never be edited by hand, since the next sync overwrites it from `my-skills/`.
 
 ## Data flow
 

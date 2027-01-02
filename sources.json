@@ -2,6 +2,35 @@
   "schema_version": 2,
   "sources": [
     {
+      "id": "alaa91h",
+      "name": "Alaa's Skills",
+      "repo": "Alaa91H/skills",
+      "ref": "main",
+      "category": "My Skills",
+      "license": "MIT",
+      "summary": "Original skills authored by the repository owner in my-skills/, starting with GEIS v4, an engineering and research operating system.",
+      "tags": [
+        "my-skills",
+        "geis",
+        "engineering",
+        "research",
+        "arabic"
+      ],
+      "preferred": true,
+      "mounts": [
+        {
+          "src": "my-skills",
+          "dest": "",
+          "mode": "children"
+        },
+        {
+          "src": "LICENSE",
+          "dest": "LICENSE",
+          "mode": "file"
+        }
+      ]
+    },
+    {
       "id": "anthropics",
       "name": "Anthropic Skills",
       "repo": "anthropics/skills",
